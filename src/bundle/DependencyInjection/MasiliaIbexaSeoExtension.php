@@ -28,11 +28,16 @@ class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInte
     #[Override]
     public function getAlias(): string
     {
-        return 'nova_ezseo';
+        return 'masilia_ibexa_seo';
     }
 
     public function prepend(ContainerBuilder $container): void
     {
+        // The configuration of novactive/ezseobundle (`nova_ezseo:`) still works: it is put under the new key, below what that key says.
+        foreach (array_reverse($container->getExtensionConfig(LegacyNovaEzseoExtension::ALIAS)) as $legacyConfig) {
+            $container->prependExtensionConfig($this->getAlias(), $legacyConfig);
+        }
+
         $container->prependExtensionConfig('assetic', ['bundles' => ['MasiliaIbexaSeoBundle']]);
 
         $configs = [
@@ -62,7 +67,7 @@ class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInte
         $loader->load('default_settings.yml');
         $loader->load('admin_ui/services.yml');
 
-        $processor = new ConfigurationProcessor($container, 'nova_ezseo');
+        $processor = new ConfigurationProcessor($container, 'masilia_ibexa_seo');
         $processor->mapSetting('fieldtype_metas_identifier', $config);
         $processor->mapSetting('fieldtype_metas', $config);
         $processor->mapSetting('google_verification', $config);

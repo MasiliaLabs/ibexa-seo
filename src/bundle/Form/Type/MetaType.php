@@ -57,7 +57,7 @@ class MetaType extends AbstractType
             'label_attr' => ['style' => 'font-weight:700'],
         ];
 
-        $novaEzseo = $this->configResolver->getParameter('fieldtype_metas', 'nova_ezseo');
+        $novaEzseo = $this->configResolver->getParameter('fieldtype_metas', 'masilia_ibexa_seo');
         if (isset($novaEzseo[$builder->getName()])) {
             $config = $novaEzseo[$builder->getName()];
             $type = $config['type'] ?? $type;

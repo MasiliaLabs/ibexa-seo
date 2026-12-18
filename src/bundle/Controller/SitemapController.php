@@ -145,7 +145,7 @@ class SitemapController extends Controller
 
             // Inject the image tags if config is enabl
 
-            $displayImage = $this->getConfigResolver()->getParameter('display_images_in_sitemap', 'nova_ezseo');
+            $displayImage = $this->getConfigResolver()->getParameter('display_images_in_sitemap', 'masilia_ibexa_seo');
             if (true === $displayImage) {
                 $content = $this->getRepository()->getContentService()->loadContentByContentInfo(
                     $location->contentInfo

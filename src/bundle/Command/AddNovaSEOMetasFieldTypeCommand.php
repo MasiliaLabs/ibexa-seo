@@ -59,7 +59,7 @@ class AddNovaSEOMetasFieldTypeCommand extends Command
 The command <info>%command.name%</info> add the FieldType 'novaseometas'.
 You can select the Content Type via the <info>identifier</info>, <info>identifiers</info>,
 <info>group_identifier</info> option.
-    - Identifier will be: <comment>%nova_ezseo.default.fieldtype_metas_identifier%</comment>
+    - Identifier will be: <comment>%masilia_ibexa_seo.default.fieldtype_metas_identifier%</comment>
     - Name will be: <comment>Metas</comment>
     - Category will be: <comment>SEO</comment>
 EOT
@@ -110,7 +110,7 @@ EOT
             return 0;
         }
 
-        $fieldName = $this->configResolver->getParameter('fieldtype_metas_identifier', 'nova_ezseo');
+        $fieldName = $this->configResolver->getParameter('fieldtype_metas_identifier', 'masilia_ibexa_seo');
 
         foreach ($contentTypes as $contentType) {
             $io->section("Doing {$contentType->getName()}");

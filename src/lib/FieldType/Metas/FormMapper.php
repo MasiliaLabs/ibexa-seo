@@ -45,7 +45,7 @@ class FormMapper implements FieldDefinitionFormMapperInterface, FieldValueFormMa
      */
     public function mapFieldDefinitionForm(FormInterface $fieldDefinitionForm, FieldDefinitionData $data): void
     {
-        $metasConfig = $this->configResolver->getParameter('fieldtype_metas', 'nova_ezseo');
+        $metasConfig = $this->configResolver->getParameter('fieldtype_metas', 'masilia_ibexa_seo');
 
         $aConfigurations = $data->fieldDefinition->fieldSettings['configuration'];
         foreach (array_keys($metasConfig) as $key) {
@@ -81,7 +81,7 @@ class FormMapper implements FieldDefinitionFormMapperInterface, FieldValueFormMa
         $fieldDefinition = $data->fieldDefinition;
         $formConfig = $fieldForm->getConfig();
 
-        $metasConfig = $this->configResolver->getParameter('fieldtype_metas', 'nova_ezseo');
+        $metasConfig = $this->configResolver->getParameter('fieldtype_metas', 'masilia_ibexa_seo');
 
         $metasData = $data->value->metas;
         foreach ($metasConfig as $key => $meta) {

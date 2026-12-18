@@ -49,7 +49,7 @@ class SeoMetadataFieldTypeRegistry
 
     public function fromHash($hash): array
     {
-        $metasConfig = $this->configResolver->getParameter('fieldtype_metas', 'nova_ezseo');
+        $metasConfig = $this->configResolver->getParameter('fieldtype_metas', 'masilia_ibexa_seo');
 
         $metas = [];
         foreach ($hash as $hashItem) {

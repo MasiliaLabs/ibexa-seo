@@ -33,7 +33,7 @@ class SeoMetas implements ProviderInterface
     public function getConfig(): mixed
     {
         $list = [];
-        $metas = $this->configResolver->getParameter('fieldtype_metas', 'nova_ezseo');
+        $metas = $this->configResolver->getParameter('fieldtype_metas', 'masilia_ibexa_seo');
         foreach ($metas as $metaIdentifier => $meta) {
             $meta['identifier'] = $metaIdentifier;
             $list[] = $meta;

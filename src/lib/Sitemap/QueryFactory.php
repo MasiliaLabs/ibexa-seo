@@ -59,13 +59,13 @@ class QueryFactory
         $criteria = [new Criterion\Visibility(Criterion\Visibility::VISIBLE)];
 
         // do we want to limit per Root Location, but default we don't
-        $limitToRootLocation = $this->configResolver->getParameter('limit_to_rootlocation', 'nova_ezseo');
+        $limitToRootLocation = $this->configResolver->getParameter('limit_to_rootlocation', 'masilia_ibexa_seo');
         if (true === $limitToRootLocation) {
             $criteria[] = new Criterion\Subtree($this->getRootLocation()->pathString);
         }
 
         // Inclusions
-        $config = $this->configResolver->getParameter('sitemap_includes', 'nova_ezseo');
+        $config = $this->configResolver->getParameter('sitemap_includes', 'masilia_ibexa_seo');
         $criteria = array_merge(
             $criteria,
             $this->getCriteriaForIncludeConfig(
@@ -77,7 +77,7 @@ class QueryFactory
         );
 
         // Exclusions
-        $config = $this->configResolver->getParameter('sitemap_excludes', 'nova_ezseo');
+        $config = $this->configResolver->getParameter('sitemap_excludes', 'masilia_ibexa_seo');
         $criteria = array_merge(
             $criteria,
             $this->getCriteriaForExcludeConfig(

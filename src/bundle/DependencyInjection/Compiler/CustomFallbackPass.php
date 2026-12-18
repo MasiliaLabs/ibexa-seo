@@ -21,7 +21,7 @@ class CustomFallbackPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void
     {
-        $configs = $container->getExtensionConfig('nova_ezseo');
+        $configs = $container->getExtensionConfig('masilia_ibexa_seo');
 
         // @todo: How to do that by SiteAccess
         if (isset($configs[0]['system']['default']['custom_fallback_service'])) {

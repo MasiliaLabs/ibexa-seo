@@ -15,6 +15,7 @@ namespace Masilia\Bundle\IbexaSeo;
 use LogicException;
 use Masilia\Contracts\IbexaSeo\FieldType\SeoMetadataFieldTypeInterface;
 use Masilia\Bundle\IbexaSeo\DependencyInjection\Compiler\CustomFallbackPass;
+use Masilia\Bundle\IbexaSeo\DependencyInjection\LegacyNovaEzseoExtension;
 use Masilia\Bundle\IbexaSeo\DependencyInjection\Security\PolicyProvider\PolicyProvider;
 use Override;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -27,6 +28,8 @@ class MasiliaIbexaSeoBundle extends Bundle
     {
         parent::build($container);
 
+        // Accepts the `nova_ezseo:` key of novactive/ezseobundle (read by the extension of this bundle).
+        $container->registerExtension(new LegacyNovaEzseoExtension());
         $container->addCompilerPass(new CustomFallbackPass());
         $eZExtension = $container->getExtension('ibexa');
         $eZExtension->addPolicyProvider(new PolicyProvider());

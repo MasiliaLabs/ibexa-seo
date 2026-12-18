@@ -19,7 +19,7 @@ class Configuration extends SAConfiguration
 {
     public function getConfigTreeBuilder(): TreeBuilder
     {
-        $treeBuilder = new TreeBuilder('nova_ezseo');
+        $treeBuilder = new TreeBuilder('masilia_ibexa_seo');
         $rootNode = $treeBuilder->getRootNode();
         $systemNode = $this->generateScopeBaseNode($rootNode);
         $systemNode

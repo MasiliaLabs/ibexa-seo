@@ -11,5 +11,9 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 - `composer.json`: `masilia/ibexa-seo` (it `replace`s `novactive/ezseobundle`), explicit requirements.
 - The upstream workflows that closed every issue and pull request (subtree split) are removed; CI and release follow `masilia/ibexa-dev-tools`.
 
+### Added
+- The configuration key is now **`masilia_ibexa_seo:`** (siteaccess-aware, same options). The `nova_ezseo:` key of novactive/ezseobundle still works, is merged below the new key and is deprecated (removed in 1.0). The parameters are `masilia_ibexa_seo.<scope>.*`.
+- Twig: the global `masilia_seo` (the global `nova_ezseo` stays as an alias).
+
 ### Known
 - `phpstan-baseline.neon` holds the errors of the upstream code (level 5); it is reduced as the code is fixed.

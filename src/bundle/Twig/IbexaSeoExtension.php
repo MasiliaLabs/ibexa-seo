@@ -123,7 +123,7 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
             )->getContent();
 
             // We need to load the good field too
-            $metasIdentifier = $this->configResolver->getParameter('fieldtype_metas_identifier', 'nova_ezseo');
+            $metasIdentifier = $this->configResolver->getParameter('fieldtype_metas_identifier', 'masilia_ibexa_seo');
             $rootMetas = $this->innerComputeMetas($rootContent, $metasIdentifier, $fallback);
 
             foreach ($contentMetas as $key => $metaContent) {
@@ -155,7 +155,7 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
         }
 
         if ($metasFieldValue instanceof MetasFieldValue) {
-            $metasConfig = $this->configResolver->getParameter('fieldtype_metas', 'nova_ezseo');
+            $metasConfig = $this->configResolver->getParameter('fieldtype_metas', 'masilia_ibexa_seo');
             // as the configuration is the last fallback we need to loop on it.
             foreach (array_keys($metasConfig) as $metaName) {
                 if ($metasFieldValue->nameExists($metaName)) {
@@ -193,12 +193,12 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
 
     public function getGlobals(): array
     {
-        $identifier = $this->configResolver->getParameter('fieldtype_metas_identifier', 'nova_ezseo');
-        $fieldtypeMetas = $this->configResolver->getParameter('fieldtype_metas', 'nova_ezseo');
-        $metas = $this->configResolver->getParameter('default_metas', 'nova_ezseo');
-        $links = $this->configResolver->getParameter('default_links', 'nova_ezseo');
-        $gatracker = $this->configResolver->getParameter('google_gatracker', 'nova_ezseo');
-        $anonymizeIp = $this->configResolver->getParameter('google_anonymizeIp', 'nova_ezseo');
+        $identifier = $this->configResolver->getParameter('fieldtype_metas_identifier', 'masilia_ibexa_seo');
+        $fieldtypeMetas = $this->configResolver->getParameter('fieldtype_metas', 'masilia_ibexa_seo');
+        $metas = $this->configResolver->getParameter('default_metas', 'masilia_ibexa_seo');
+        $links = $this->configResolver->getParameter('default_links', 'masilia_ibexa_seo');
+        $gatracker = $this->configResolver->getParameter('google_gatracker', 'masilia_ibexa_seo');
+        $anonymizeIp = $this->configResolver->getParameter('google_anonymizeIp', 'masilia_ibexa_seo');
         $novaeZseo = [
             'fieldtype_metas_identifier' => $identifier,
             'fieldtype_metas' => $fieldtypeMetas,
@@ -208,6 +208,7 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
             'google_anonymizeIp' => '~' !== $anonymizeIp ? (bool) $anonymizeIp : true,
         ];
 
-        return ['nova_ezseo' => $novaeZseo];
+        // `nova_ezseo` is the name the templates of novactive/ezseobundle use: kept as an alias.
+        return ['masilia_seo' => $novaeZseo, 'nova_ezseo' => $novaeZseo];
     }
 }

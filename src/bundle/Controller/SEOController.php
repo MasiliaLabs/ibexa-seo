@@ -29,10 +29,10 @@ class SEOController extends Controller
         $response = new Response();
         $response->setSharedMaxAge(86400);
 
-        $robotsParameters = $this->getConfigResolver()->getParameter('robots', 'nova_ezseo');
+        $robotsParameters = $this->getConfigResolver()->getParameter('robots', 'masilia_ibexa_seo');
         $backwardCompatibleRules = $this->getConfigResolver()->getParameter(
             'robots_disallow',
-            'nova_ezseo'
+            'masilia_ibexa_seo'
         );
 
         $robotRules = ['*' => []];
@@ -115,7 +115,7 @@ class SEOController extends Controller
     )]
     public function googleVerifAction(string $key): Response
     {
-        if ($this->getConfigResolver()->getParameter('google_verification', 'nova_ezseo') !== $key) {
+        if ($this->getConfigResolver()->getParameter('google_verification', 'masilia_ibexa_seo') !== $key) {
             throw new NotFoundHttpException('Google Verification Key not found');
         }
         $response = new Response();
@@ -128,11 +128,11 @@ class SEOController extends Controller
     #[\Symfony\Component\Routing\Attribute\Route(path: '/BingSiteAuth.xml', methods: ['GET'])]
     public function bingVerifAction(): Response
     {
-        if (!$this->getConfigResolver()->hasParameter('bing_verification', 'nova_ezseo')) {
+        if (!$this->getConfigResolver()->hasParameter('bing_verification', 'masilia_ibexa_seo')) {
             throw new NotFoundHttpException('Bing Verification Key not found');
         }
 
-        $key = $this->getConfigResolver()->getParameter('bing_verification', 'nova_ezseo');
+        $key = $this->getConfigResolver()->getParameter('bing_verification', 'masilia_ibexa_seo');
 
         $xml = new DOMDocument('1.0', 'UTF-8');
         $xml->formatOutput = true;
