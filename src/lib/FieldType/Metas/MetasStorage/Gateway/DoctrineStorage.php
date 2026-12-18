@@ -3,7 +3,6 @@
 namespace Masilia\Lib\IbexaSeo\FieldType\Metas\MetasStorage\Gateway;
 
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\FetchMode;
 use Doctrine\DBAL\ParameterType;
 use Ibexa\Contracts\Core\Persistence\Content\Field;
 use Ibexa\Contracts\Core\Persistence\Content\VersionInfo;
@@ -36,7 +35,7 @@ class DoctrineStorage extends Gateway
                 ->setParameter('objectattribute_id', $field->id, ParameterType::INTEGER)
                 ->setParameter('objectattribute_version', $versionInfo->versionNo, ParameterType::INTEGER);
 
-            $insertQuery->execute();
+            $insertQuery->executeStatement();
         }
     }
 
@@ -64,7 +63,7 @@ class DoctrineStorage extends Gateway
             )
             ->setParameter('version', $versionInfo->versionNo, ParameterType::INTEGER);
 
-        $deleteQuery->execute();
+        $deleteQuery->executeStatement();
     }
 
     public function loadFieldData(VersionInfo $versionInfo, Field $field): array
@@ -89,8 +88,6 @@ class DoctrineStorage extends Gateway
             ->setParameter('objectattribute_id', $field->id, ParameterType::INTEGER)
             ->setParameter('objectattribute_version', $versionInfo->versionNo, ParameterType::INTEGER);
 
-        $statement = $selectQuery->execute();
-
-        return $statement->fetchAll(FetchMode::ASSOCIATIVE);
+        return $selectQuery->executeQuery()->fetchAllAssociative();
     }
 }

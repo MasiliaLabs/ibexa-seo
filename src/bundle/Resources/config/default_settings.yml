@@ -11,7 +11,7 @@ parameters:
 #                user_agents: ['meta-externalagent']
 #                disallow: ['/']
     masilia_ibexa_seo.default.google_gatracker: ~
-    masilia_ibexa_seo.default.google_verification: 1234567890
+    masilia_ibexa_seo.default.google_verification: ~
     masilia_ibexa_seo.default.google_anonymizeIp: ~
     masilia_ibexa_seo.default.bing_verification: ~
     masilia_ibexa_seo.default.custom_fallback_service: ~

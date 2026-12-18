@@ -19,5 +19,19 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 ### Changed
 - The routes of `robots.txt`, `google{key}.html` and `BingSiteAuth.xml` have explicit names (`masilia_seo_robots`, `masilia_seo_google_verification`, `masilia_seo_bing_verification`): the generated names followed the namespace of the controller.
 
+### Fixed
+- **Sitemap images**: `display_images_in_sitemap` never produced an image (it looked for the field type `ezimage`). It now reads `ibexa_image` and the image of the asset of `ibexa_image_asset`, gives absolute addresses, and writes `<image:image>` after `<loc>` and `<lastmod>`.
+- Addresses in the sitemap are escaped (an `&` in a URL made the entry invalid).
+- The sitemap index no longer says that every page changed today: its entries have no `<lastmod>`.
+- **Root fallback**: a meta that stays empty takes the value of the root content of the site (title, description, images); it was never run, because the code waited for a custom fallback service that is always there. The canonical address and `robots` are never inherited.
+- The verification keys of Google and Bing are off by default: `/google1234567890.html` was served on every site, and an unset Bing key was served as `~`.
+- The storage of the metas uses the DBAL 3.10 / 4 API (`executeQuery()`, `fetchAllAssociative()`): `FetchMode` is removed in DBAL 4.
+- `Meta::attribute()` could raise a `TypeError` for `required`.
+
+### Added (tools)
+- Migration `Version20261218000000`: creates `novaseo_meta` and `novaseo_redirect_import_history` when they do not exist (a project that ran novactive/ezseobundle has them, they are left as they are).
+- `masilia:seo:check [--fix]`: missing tables, rows of metas whose field is gone (`--fix` deletes them), patterns that name no field of the content type, content types still on the old field type.
+- Tests (PHPUnit): patterns, storage on SQLite, the check, the configuration alias.
+
 ### Known
 - `phpstan-baseline.neon` holds the errors of the upstream code (level 5); it is reduced as the code is fixed.

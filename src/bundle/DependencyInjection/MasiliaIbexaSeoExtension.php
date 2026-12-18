@@ -40,6 +40,12 @@ class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInte
 
         $container->prependExtensionConfig('assetic', ['bundles' => ['MasiliaIbexaSeoBundle']]);
 
+        $container->prependExtensionConfig('doctrine_migrations', [
+            'migrations_paths' => [
+                'Masilia\\Bundle\\IbexaSeo\\Migrations' => __DIR__.'/../Migrations',
+            ],
+        ]);
+
         $configs = [
             'wildcard_routing.yml' => 'ibexa',
             'ez_field_templates.yml' => 'ibexa',

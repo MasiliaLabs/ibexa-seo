@@ -12,7 +12,6 @@
 
 namespace Masilia\Bundle\IbexaSeo\Controller;
 
-use DateTime;
 use DOMDocument;
 use DOMElement;
 use Exception;
@@ -137,47 +136,81 @@ class SitemapController extends Controller
                 continue;
             }
 
-            $modified = $location->contentInfo->modificationDate ?
-                $location->contentInfo->modificationDate->format('c') : null;
-            $loc = $sitemap->createElement('loc', $url);
-            $lastmod = $sitemap->createElement('lastmod', $modified);
             $urlElt = $sitemap->createElement('url');
+            $urlElt->appendChild($this->textElement($sitemap, 'loc', $url));
+            $urlElt->appendChild($this->textElement($sitemap, 'lastmod', $location->contentInfo->modificationDate->format('c')));
 
-            // Inject the image tags if config is enabl
-
+            // Inject the image tags if config is enabled (after <loc> and <lastmod>: the order of the sitemap schema).
             $displayImage = $this->getConfigResolver()->getParameter('display_images_in_sitemap', 'masilia_ibexa_seo');
             if (true === $displayImage) {
-                $content = $this->getRepository()->getContentService()->loadContentByContentInfo(
-                    $location->contentInfo
-                );
-                foreach ($content->getFields() as $field) {
-                    $fieldTypeIdentifier = $content->getContentType()->getFieldDefinition(
-                        $field->fieldDefIdentifier
-                    )->fieldTypeIdentifier;
-
-                    if ('ezimage' !== $fieldTypeIdentifier) {
-                        continue;
-                    }
-
-                    if ($this->fieldHelper->isFieldEmpty($content, $field->fieldDefIdentifier)) {
-                        continue;
-                    }
-                    $variation = $this->imageVariationService->getVariation(
-                        $field,
-                        $content->getVersionInfo(),
-                        'original'
-                    );
+                foreach ($this->imageUris($location, $url) as $imageUri) {
                     $imageContainer = $sitemap->createElement('image:image');
-                    $imageLoc = $sitemap->createElement('image:loc', $variation->uri);
-                    $imageContainer->appendChild($imageLoc);
+                    $imageContainer->appendChild($this->textElement($sitemap, 'image:loc', $imageUri));
                     $urlElt->appendChild($imageContainer);
                 }
             }
 
-            $urlElt->appendChild($loc);
-            $urlElt->appendChild($lastmod);
             $root->appendChild($urlElt);
         }
+    }
+
+    /**
+     * An element with a text: createElement() leaves the "&" of an address unescaped.
+     */
+    protected function textElement(DOMDocument $sitemap, string $name, string $text): DOMElement
+    {
+        $element = $sitemap->createElement($name);
+        $element->appendChild($sitemap->createTextNode($text));
+
+        return $element;
+    }
+
+    /**
+     * The absolute addresses of the images of a content: the fields `ibexa_image`, and the image of the asset of the fields `ibexa_image_asset`.
+     *
+     * @return list<string>
+     */
+    protected function imageUris(Location $location, string $pageUrl): array
+    {
+        $contentService = $this->getRepository()->getContentService();
+        $content = $contentService->loadContentByContentInfo($location->contentInfo);
+        $host = ($pageUrl !== '' ? (parse_url($pageUrl, PHP_URL_SCHEME) ?? 'https').'://'.(parse_url($pageUrl, PHP_URL_HOST) ?? '') : '');
+        $port = parse_url($pageUrl, PHP_URL_PORT);
+        if (null !== $port) {
+            $host .= ':'.$port;
+        }
+
+        $uris = [];
+        foreach ($content->getFields() as $field) {
+            $fieldTypeIdentifier = $content->getContentType()->getFieldDefinition($field->fieldDefIdentifier)?->fieldTypeIdentifier;
+            if ('ibexa_image_asset' === $fieldTypeIdentifier) {
+                $destinationId = $field->value->destinationContentId ?? null;
+                if (null === $destinationId) {
+                    continue;
+                }
+                try {
+                    $asset = $contentService->loadContent((int) $destinationId);
+                } catch (Exception) {
+                    continue;
+                }
+                foreach ($asset->getFields() as $assetField) {
+                    if (!$assetField->value instanceof \Ibexa\Core\FieldType\Image\Value || null === $assetField->value->id) {
+                        continue;
+                    }
+                    $uris[] = $this->imageVariationService->getVariation($assetField, $asset->getVersionInfo(), 'original')->uri;
+                }
+                continue;
+            }
+            if ('ibexa_image' !== $fieldTypeIdentifier || $this->fieldHelper->isFieldEmpty($content, $field->fieldDefIdentifier)) {
+                continue;
+            }
+            $uris[] = $this->imageVariationService->getVariation($field, $content->getVersionInfo(), 'original')->uri;
+        }
+
+        return array_map(
+            static fn (string $uri): string => str_starts_with($uri, '/') ? $host.$uri : $uri,
+            array_values(array_unique($uris))
+        );
     }
 
     /**
@@ -200,12 +233,8 @@ class SitemapController extends Controller
                 continue;
             }
 
-            $loc = $sitemap->createElement('loc', $locUrl);
-            $date = new DateTime();
-            $modificationDate = $date->format('c');
-            $mod = $sitemap->createElement('lastmod', $modificationDate);
-            $sitemapElt->appendChild($loc);
-            $sitemapElt->appendChild($mod);
+            // No <lastmod>: the date of today would say that every page changed today.
+            $sitemapElt->appendChild($this->textElement($sitemap, 'loc', $locUrl));
             $root->appendChild($sitemapElt);
         }
     }

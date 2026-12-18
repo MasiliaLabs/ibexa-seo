@@ -121,7 +121,7 @@ class Meta
     /**
      * Returns the specified attribute.
      */
-    public function attribute(string $name): ?string
+    public function attribute(string $name): string|bool|null
     {
         return match ($name) {
             'name' => $this->getName(),

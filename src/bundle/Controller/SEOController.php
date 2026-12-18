@@ -116,7 +116,8 @@ class SEOController extends Controller
     )]
     public function googleVerifAction(string $key): Response
     {
-        if ($this->getConfigResolver()->getParameter('google_verification', 'masilia_ibexa_seo') !== $key) {
+        $expected = $this->verificationKey('google_verification');
+        if (null === $expected || $expected !== $key) {
             throw new NotFoundHttpException('Google Verification Key not found');
         }
         $response = new Response();
@@ -129,17 +130,18 @@ class SEOController extends Controller
     #[\Symfony\Component\Routing\Attribute\Route(path: '/BingSiteAuth.xml', name: 'masilia_seo_bing_verification', methods: ['GET'])]
     public function bingVerifAction(): Response
     {
-        if (!$this->getConfigResolver()->hasParameter('bing_verification', 'masilia_ibexa_seo')) {
+        $key = $this->verificationKey('bing_verification');
+        if (null === $key) {
             throw new NotFoundHttpException('Bing Verification Key not found');
         }
-
-        $key = $this->getConfigResolver()->getParameter('bing_verification', 'masilia_ibexa_seo');
 
         $xml = new DOMDocument('1.0', 'UTF-8');
         $xml->formatOutput = true;
 
         $root = $xml->createElement('users');
-        $root->appendChild($xml->createElement('user', $key));
+        $user = $xml->createElement('user');
+        $user->appendChild($xml->createTextNode($key));
+        $root->appendChild($user);
         $xml->appendChild($root);
 
         $response = new Response($xml->saveXML());
@@ -147,5 +149,24 @@ class SEOController extends Controller
         $response->headers->set('Content-Type', 'text/xml');
 
         return $response;
+    }
+
+    /**
+     * The key of a verification file, or null when it is not set: nothing, empty, or the "~" that the configuration tree gives to an option
+     * that no file sets.
+     */
+    private function verificationKey(string $option): ?string
+    {
+        $configResolver = $this->getConfigResolver();
+        if (!$configResolver->hasParameter($option, 'masilia_ibexa_seo')) {
+            return null;
+        }
+        $value = $configResolver->getParameter($option, 'masilia_ibexa_seo');
+        if (!is_string($value) && !is_int($value)) {
+            return null;
+        }
+        $value = trim((string) $value);
+
+        return '' === $value || '~' === $value ? null : $value;
     }
 }

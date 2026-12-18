@@ -31,6 +31,9 @@ use Twig\TwigFilter;
 
 class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
 {
+    /** The metas that are never taken from the root content. */
+    private const array NOT_INHERITED = ['canonical', 'robots'];
+
     /**
      * The Ibexa Platform object name pattern service (extended).
      */
@@ -117,22 +120,8 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
 
         $contentMetas = $this->innerComputeMetas($content, $field, $fallback);
 
-        if ($fallback && !$this->customFallBackService) {
-            $rootContent = $this->ibexaRepository->getLocationService()->loadLocation(
-                $this->configResolver->getParameter('content.tree_root.location_id')
-            )->getContent();
-
-            // We need to load the good field too
-            $metasIdentifier = $this->configResolver->getParameter('fieldtype_metas_identifier', 'masilia_ibexa_seo');
-            $rootMetas = $this->innerComputeMetas($rootContent, $metasIdentifier, $fallback);
-
-            foreach ($contentMetas as $key => $metaContent) {
-                if (\array_key_exists($key, $rootMetas)) {
-                    $metaContent->setContent(
-                        $metaContent->isEmpty() ? $rootMetas[$key]->getContent() : $metaContent->getContent()
-                    );
-                }
-            }
+        if ($fallback) {
+            $this->fillFromRootContent($content, $contentMetas);
         }
 
         return '';
@@ -141,6 +130,39 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
     /**
      * Compute Meta by reference.
      */
+    /**
+     * The metas that stay empty take the value of the root content of the site (its title, its description, its image).
+     *
+     * Not the canonical address nor the robots directive: the ones of the root would be wrong on every other page.
+     *
+     * @param array<string, Meta> $contentMetas
+     */
+    protected function fillFromRootContent(Content $content, array $contentMetas): void
+    {
+        $rootLocationId = $this->configResolver->getParameter('content.tree_root.location_id');
+
+        try {
+            $rootContent = $this->ibexaRepository->getLocationService()->loadLocation($rootLocationId)->getContent();
+        } catch (NotFoundException|UnauthorizedException) {
+            return;
+        }
+
+        if ($rootContent->id === $content->id) {
+            return;
+        }
+
+        $metasIdentifier = $this->configResolver->getParameter('fieldtype_metas_identifier', 'masilia_ibexa_seo');
+        $stillNeeded = false;
+        $rootMetas = $this->innerComputeMetas($rootContent, $metasIdentifier, $stillNeeded);
+
+        foreach ($contentMetas as $key => $meta) {
+            if (\in_array($key, self::NOT_INHERITED, true) || !$meta->isEmpty() || !\array_key_exists($key, $rootMetas)) {
+                continue;
+            }
+            $meta->setContent($rootMetas[$key]->getContent());
+        }
+    }
+
     protected function innerComputeMetas(
         Content $content,
         $field,

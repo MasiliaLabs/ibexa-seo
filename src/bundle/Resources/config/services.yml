@@ -83,6 +83,17 @@ services:
 
     Masilia\Bundle\IbexaSeo\Command\AddNovaSEOMetasFieldTypeCommand: ~
 
+    Masilia\Lib\IbexaSeo\Check\StorageChecker:
+        arguments:
+            $connection: '@ibexa.api.storage_engine.legacy.connection'
+
+    Masilia\Lib\IbexaSeo\Check\SeoChecker: ~
+
+    Masilia\Contracts\IbexaSeo\Check\Checker: '@Masilia\Lib\IbexaSeo\Check\SeoChecker'
+
+    Masilia\Bundle\IbexaSeo\Command\CheckCommand:
+        tags: ['console.command']
+
     Masilia\Lib\IbexaSeo\Converter\ContentTypesHelper: ~
 
     Masilia\Bundle\IbexaSeo\Listener\AdminTopMenu:
