@@ -11,6 +11,12 @@ services:
         tags:
             - { name: ibexa.field_type, alias: novaseometas }
 
+    Masilia\Lib\IbexaSeo\FieldType\Metas\MasiliaSeoMetasType:
+        parent: Ibexa\Core\FieldType\FieldType
+        autowire: true
+        tags:
+            - { name: ibexa.field_type, alias: masilia_seo_metas }
+
     Masilia\Lib\IbexaSeo\SeoMetas:
         arguments:
             - "@ibexa.config.resolver"

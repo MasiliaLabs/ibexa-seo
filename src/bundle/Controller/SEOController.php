@@ -23,7 +23,7 @@ class SEOController extends Controller
     /**
      * @SuppressWarnings(PHPMD.NPathComplexity)
      */
-    #[\Symfony\Component\Routing\Attribute\Route(path: '/robots.txt', methods: ['GET'])]
+    #[\Symfony\Component\Routing\Attribute\Route(path: '/robots.txt', name: 'masilia_seo_robots', methods: ['GET'])]
     public function robotsAction(): Response
     {
         $response = new Response();
@@ -110,6 +110,7 @@ class SEOController extends Controller
 
     #[\Symfony\Component\Routing\Attribute\Route(
         path: '/google{key}.html',
+        name: 'masilia_seo_google_verification',
         requirements: ['key' => '[a-zA-Z0-9]*'],
         methods: ['GET']
     )]
@@ -125,7 +126,7 @@ class SEOController extends Controller
         return $response;
     }
 
-    #[\Symfony\Component\Routing\Attribute\Route(path: '/BingSiteAuth.xml', methods: ['GET'])]
+    #[\Symfony\Component\Routing\Attribute\Route(path: '/BingSiteAuth.xml', name: 'masilia_seo_bing_verification', methods: ['GET'])]
     public function bingVerifAction(): Response
     {
         if (!$this->getConfigResolver()->hasParameter('bing_verification', 'masilia_ibexa_seo')) {
