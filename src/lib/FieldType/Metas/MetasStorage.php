@@ -53,9 +53,11 @@ class MetasStorage extends GatewayBasedStorage
      * Deletes field data for all $fieldIds in the version identified by
      * $versionInfo.
      */
-    public function deleteFieldData(VersionInfo $versionInfo, array $fieldIds, ?array $context = null): void
+    public function deleteFieldData(VersionInfo $versionInfo, array $fieldIds, ?array $context = null): bool
     {
         $this->gateway->deleteFieldData($versionInfo, $fieldIds);
+
+        return true;
     }
 
     /**

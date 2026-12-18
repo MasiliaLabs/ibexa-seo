@@ -73,12 +73,6 @@ parameters:
 			path: src/bundle/Controller/Admin/RedirectController.php
 
 		-
-			rawMessage: 'Parameter #3 $forward of method Ibexa\Core\Event\URLWildcardService::create() expects bool, string given.'
-			identifier: argument.type
-			count: 1
-			path: src/bundle/Controller/Admin/RedirectController.php
-
-		-
 			rawMessage: 'Construct empty() is not allowed. Use more strict comparison.'
 			identifier: empty.notAllowed
 			count: 1
@@ -93,18 +87,6 @@ parameters:
 		-
 			rawMessage: 'Masilia\Lib\IbexaSeo\Sitemap\QueryFactory is a class of the package Lib, which this package (IbexaSeo) may only use through its contracts (Masilia\Contracts\Lib).'
 			identifier: masilia.otherPackageInternals
-			count: 1
-			path: src/bundle/Controller/SitemapController.php
-
-		-
-			rawMessage: 'Only booleans are allowed in a ternary operator condition, DateTime given.'
-			identifier: ternary.condNotBoolean
-			count: 1
-			path: src/bundle/Controller/SitemapController.php
-
-		-
-			rawMessage: Ternary operator condition is always true.
-			identifier: ternary.alwaysTrue
 			count: 1
 			path: src/bundle/Controller/SitemapController.php
 
@@ -177,24 +159,6 @@ parameters:
 		-
 			rawMessage: 'Masilia\Lib\IbexaSeo\MetaNameSchema is a class of the package Lib, which this package (IbexaSeo) may only use through its contracts (Masilia\Contracts\Lib).'
 			identifier: masilia.otherPackageInternals
-			count: 1
-			path: src/bundle/Twig/IbexaSeoExtension.php
-
-		-
-			rawMessage: Negated boolean expression is always false.
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: src/bundle/Twig/IbexaSeoExtension.php
-
-		-
-			rawMessage: 'Only booleans are allowed in a negated boolean, Masilia\Contracts\IbexaSeo\CustomFallbackInterface given.'
-			identifier: booleanNot.exprNotBoolean
-			count: 1
-			path: src/bundle/Twig/IbexaSeoExtension.php
-
-		-
-			rawMessage: Result of && is always false.
-			identifier: booleanAnd.alwaysFalse
 			count: 1
 			path: src/bundle/Twig/IbexaSeoExtension.php
 
@@ -274,12 +238,6 @@ parameters:
 			rawMessage: PHPDoc type Masilia\Lib\IbexaSeo\FieldType\Metas\MetasStorage\Gateway of property Masilia\Lib\IbexaSeo\FieldType\Metas\MetasStorage::$gateway is not the same as PHPDoc type Ibexa\Contracts\Core\FieldType\StorageGatewayInterface of overridden property Ibexa\Contracts\Core\FieldType\GatewayBasedStorage<Ibexa\Contracts\Core\FieldType\StorageGatewayInterface>::$gateway.
 			identifier: property.phpDocType
 			count: 1
-			path: src/lib/FieldType/Metas/MetasStorage.php
-
-		-
-			rawMessage: 'Return type (void) of method Masilia\Lib\IbexaSeo\FieldType\Metas\MetasStorage::deleteFieldData() should be compatible with return type (bool) of method Ibexa\Contracts\Core\FieldType\FieldStorage::deleteFieldData()'
-			identifier: method.childReturnType
-			count: 2
 			path: src/lib/FieldType/Metas/MetasStorage.php
 
 		-
@@ -369,12 +327,6 @@ parameters:
 		-
 			rawMessage: 'Only booleans are allowed in an if condition, Ibexa\Contracts\Core\Repository\Values\Content\URLWildcard given.'
 			identifier: if.condNotBoolean
-			count: 1
-			path: src/lib/Helper/ImportUrlsHelper.php
-
-		-
-			rawMessage: 'Parameter #3 $forward of method Ibexa\Contracts\Core\Repository\URLWildcardService::create() expects bool, string given.'
-			identifier: argument.type
 			count: 1
 			path: src/lib/Helper/ImportUrlsHelper.php
 

@@ -72,7 +72,8 @@ class RedirectController extends Controller
         if ($form->isSubmitted() && $form->isValid()) {
             $source = trim((string) $form->getData()['source']);
             $destination = trim((string) $form->getData()['destination']);
-            $type = trim((string) $form->getData()['type']);
+            // The checkbox of the form: ticked is a redirection (forward), not ticked a direct match.
+            $forward = (bool) $form->getData()['type'];
 
             if (!$this->permissionResolver->hasAccess('novaseobundle.redirects', 'add')) {
                 throw new AccessDeniedException('Limited access !!!');
@@ -91,7 +92,7 @@ class RedirectController extends Controller
 
             if (('' !== $source || '' !== $destination) && ($source !== $destination) && (null === $urlExists)) {
                 try {
-                    $result = $this->urlWildcardService->create($source, $destination, $type);
+                    $result = $this->urlWildcardService->create($source, $destination, $forward);
 
                     if ($result) {
                         $messages[] = $source.' '.$this->translator->trans('nova.redirect.create.info', [], 'redirect');

@@ -26,12 +26,13 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 - **Root fallback**: a meta that stays empty takes the value of the root content of the site (title, description, images); it was never run, because the code waited for a custom fallback service that is always there. The canonical address and `robots` are never inherited.
 - The verification keys of Google and Bing are off by default: `/google1234567890.html` was served on every site, and an unset Bing key was served as `~`.
 - The storage of the metas uses the DBAL 3.10 / 4 API (`executeQuery()`, `fetchAllAssociative()`): `FetchMode` is removed in DBAL 4.
+- Redirections: the third argument of `URLWildcardService::create()` is the explicit boolean `forward` (it was a string that PHP coerced); `MetasStorage::deleteFieldData()` returns the `bool` of the Ibexa contract.
 - `Meta::attribute()` could raise a `TypeError` for `required`.
 
 ### Added (tools)
 - Migration `Version20261218000000`: creates `novaseo_meta` and `novaseo_redirect_import_history` when they do not exist (a project that ran novactive/ezseobundle has them, they are left as they are).
 - `masilia:seo:check [--fix]`: missing tables, rows of metas whose field is gone (`--fix` deletes them), patterns that name no field of the content type, content types still on the old field type.
-- Tests (PHPUnit): patterns, storage on SQLite, the check, the configuration alias.
+- Tests (PHPUnit, 37): `robots.txt` and the verification files, the sitemap (escaping, order of the elements, images), the query of the sitemap, the root fallback, patterns, storage on SQLite, the check, the configuration alias.
 
 ### Known
-- `phpstan-baseline.neon` holds the errors of the upstream code (level 5); it is reduced as the code is fixed.
+- `phpstan-baseline.neon` holds 82 errors of the upstream code (level 5, mostly `empty()` / loose comparisons, internal Ibexa classes and the layer rule on the old code); it is reduced as the code is fixed.

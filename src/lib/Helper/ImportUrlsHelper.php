@@ -135,7 +135,7 @@ class ImportUrlsHelper
     {
         $return = [];
         try {
-            $result = $this->urlWildCardService->create($source, $destination, 'Redirection');
+            $result = $this->urlWildCardService->create($source, $destination, true);
             if ($result) {
                 $return = [
                     'source' => $source,
