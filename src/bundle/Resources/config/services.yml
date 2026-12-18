@@ -64,6 +64,8 @@ services:
         tags: ['controller.service_arguments']
 
     Masilia\Bundle\IbexaSeo\Twig\IbexaSeoExtension:
+        arguments:
+            $consentAvailable: '%masilia_ibexa_seo.consent_available%'
         calls:
             - setCustomFallbackService: [ '@Masilia\Lib\IbexaSeo\DummyCustomFallback' ]
     Masilia\Lib\IbexaSeo\DummyCustomFallback: ~

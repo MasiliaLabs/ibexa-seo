@@ -34,6 +34,9 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 - `masilia:seo:check [--fix]`: missing tables, rows of metas whose field is gone (`--fix` deletes them), patterns that name no field of the content type, content types still on the old field type.
 - Tests (PHPUnit, 37): `robots.txt` and the verification files, the sitemap (escaping, order of the elements, images), the query of the sitemap, the root fallback, patterns, storage on SQLite, the check, the configuration alias.
 
+### Changed (tracking)
+- The Google Analytics tag is Google Analytics 4 only (`G-XXXXXXXXXX`); the Universal Analytics script is gone. With `masilia/ibexa-consent` installed, the tag goes through `masilia_consent_script('ga4')` and waits for the visitor's acceptance. An id that is not a GA4 id is never printed (an HTML comment says why). `masilia_seo.analytics` (`id`, `valid`, `consent`) is available to the templates.
+
 ### Changed (code layout)
 - **Contracts** for what the bundle takes from the library: `MetaResolver`, `FieldType\MetadataFormMapper`, `Sitemap\SitemapQueryFactory`, `Install\FieldInstaller` and `ContentTypeFinder`, `Redirect\RedirectImporter`, `Check\Checker`. `Meta` and the field value moved to `Masilia\Contracts\IbexaSeo\Meta` and `Masilia\Contracts\IbexaSeo\FieldType\Value` (breaking for code that imports them from `Masilia\Lib\IbexaSeo`).
 - The form mapper of the field type is in the bundle (`Masilia\Bundle\IbexaSeo\FieldType\FormMapper`), the entity of the import history in `Masilia\Lib\IbexaSeo\Entity` (mapped by directory; the table does not change).

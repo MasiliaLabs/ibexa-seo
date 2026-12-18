@@ -63,7 +63,8 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
         Repository $repository,
         MetaResolver $nameSchema,
         ConfigResolverInterface $configResolver,
-        LocaleConverter $localeConverter
+        LocaleConverter $localeConverter,
+        private readonly bool $consentAvailable = false,
     ) {
         $this->metaNameSchema = $nameSchema;
         $this->ibexaRepository = $repository;
@@ -217,6 +218,7 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
         $links = $this->configResolver->getParameter('default_links', 'masilia_ibexa_seo');
         $gatracker = $this->configResolver->getParameter('google_gatracker', 'masilia_ibexa_seo');
         $anonymizeIp = $this->configResolver->getParameter('google_anonymizeIp', 'masilia_ibexa_seo');
+        $trackerId = \is_string($gatracker) && '' !== trim($gatracker) && '~' !== trim($gatracker) ? trim($gatracker) : null;
         $novaeZseo = [
             'fieldtype_metas_identifier' => $identifier,
             'fieldtype_metas' => $fieldtypeMetas,
@@ -224,6 +226,13 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
             'default_links' => $links,
             'google_gatracker' => '~' !== $gatracker ? $gatracker : null,
             'google_anonymizeIp' => '~' !== $anonymizeIp ? (bool) $anonymizeIp : true,
+            // What the template of the tracker needs: the id, whether it is a Google Analytics 4 id (the only kind that exists any more),
+            // and whether masilia/ibexa-consent is there to hold the script back until the visitor accepts it.
+            'analytics' => [
+                'id' => $trackerId,
+                'valid' => null !== $trackerId && 1 === preg_match('/^G-[A-Z0-9]+$/', $trackerId),
+                'consent' => $this->consentAvailable,
+            ],
         ];
 
         // `nova_ezseo` is the name the templates of novactive/ezseobundle use: kept as an alias.

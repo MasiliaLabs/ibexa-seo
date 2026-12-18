@@ -77,6 +77,12 @@ class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInte
 
     public function load(array $configs, ContainerBuilder $container): void
     {
+        // masilia/ibexa-consent holds the script of the tracker back until the visitor accepts it.
+        $container->setParameter(
+            'masilia_ibexa_seo.consent_available',
+            isset($container->getParameter('kernel.bundles')['MasiliaIbexaConsentBundle'])
+        );
+
         $configuration = new Configuration();
         $config = $this->processConfiguration($configuration, $configs);
 
