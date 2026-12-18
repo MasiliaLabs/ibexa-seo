@@ -126,9 +126,6 @@ class MetaNameSchema extends NameSchemaService
         return false;
     }
 
-    /**
-     * @SuppressWarnings(PHPMD.NPathComplexity)
-     */
     protected function getFieldTitles(
         array $schemaIdentifiers,
         $contentType,
@@ -253,21 +250,19 @@ class MetaNameSchema extends NameSchemaService
      */
     protected function handleRelationValue(RelationValue $value, string $languageCode): string
     {
-        if (!$value->destinationContentId) {
+        if (null === $value->destinationContentId) {
             return '';
         }
         $relatedContent = $this->repository->getContentService()->loadContent($value->destinationContentId);
         // @todo: we can probably be better here and handle more than just "image"
         $fieldImageValue = $relatedContent->getFieldValue('image');
-        if ($fieldImageValue) {
-            if ($fieldImageValue->uri) {
-                return $this->getVariation(
-                    $fieldImageValue,
-                    'image',
-                    $languageCode,
-                    'social_network_image'
-                );
-            }
+        if ($fieldImageValue instanceof ImageValue && null !== $fieldImageValue->uri && '' !== $fieldImageValue->uri) {
+            return $this->getVariation(
+                $fieldImageValue,
+                'image',
+                $languageCode,
+                'social_network_image'
+            );
         }
 
         return $this->translationHelper->getTranslatedContentName($relatedContent, $languageCode);
@@ -283,7 +278,7 @@ class MetaNameSchema extends NameSchemaService
      */
     protected function handleImageValue(ImageValue $value, $fieldDefinitionIdentifier, $languageCode): string
     {
-        if (!$value->uri) {
+        if (null === $value->uri || '' === $value->uri) {
             return '';
         }
 
@@ -304,7 +299,7 @@ class MetaNameSchema extends NameSchemaService
      */
     protected function handleImageAssetValue(ImageAssetValue $value, $fieldDefinitionIdentifier, $languageCode): string
     {
-        if (!$value->destinationContentId) {
+        if (null === $value->destinationContentId) {
             return '';
         }
 

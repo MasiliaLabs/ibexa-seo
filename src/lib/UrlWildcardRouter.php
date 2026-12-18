@@ -33,9 +33,9 @@ class UrlWildcardRouter extends BaseUrlWildcardRouter
     #[Override]
     public function matchRequest(Request $request): array
     {
+        $requestedPath = $request->getPathInfo();
         try {
             // Manage full url : http://host.com/uri
-            $requestedPath = $request->getPathInfo();
             $requestUriFull = $request->getSchemeAndHttpHost().$requestedPath;
             $urlWildcard = $this->wildcardService->translate($requestUriFull);
         } catch (Exception $e) {
@@ -52,13 +52,13 @@ class UrlWildcardRouter extends BaseUrlWildcardRouter
         ];
 
         if (
-            str_starts_with((string) $urlWildcard->uri, 'http://') ||
-            str_starts_with((string) $urlWildcard->uri, 'https://')
+            str_starts_with($urlWildcard->uri, 'http://') ||
+            str_starts_with($urlWildcard->uri, 'https://')
         ) {
-            $params += ['semanticPathinfo' => trim((string) $urlWildcard->uri, '/')];
+            $params += ['semanticPathinfo' => trim($urlWildcard->uri, '/')];
             $params += ['prependSiteaccessOnRedirect' => false];
         } else {
-            $params += ['semanticPathinfo' => '/'.trim((string) $urlWildcard->uri, '/')];
+            $params += ['semanticPathinfo' => '/'.trim($urlWildcard->uri, '/')];
         }
 
         // In URLAlias terms, "forward" means "redirect".

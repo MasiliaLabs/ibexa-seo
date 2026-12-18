@@ -20,10 +20,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class SEOController extends Controller
 {
-    /**
-     * @SuppressWarnings(PHPMD.NPathComplexity)
-     */
-    #[\Symfony\Component\Routing\Attribute\Route(path: '/robots.txt', name: 'masilia_seo_robots', methods: ['GET'])]
+        #[\Symfony\Component\Routing\Attribute\Route(path: '/robots.txt', name: 'masilia_seo_robots', methods: ['GET'])]
     public function robotsAction(): Response
     {
         $response = new Response();
@@ -77,7 +74,7 @@ class SEOController extends Controller
 
         $robotsTxt = '';
         foreach ($robotRules as $userAgent => $userAgentRules) {
-            if (empty($userAgentRules)) {
+            if ([] === $userAgentRules) {
                 continue;
             }
 

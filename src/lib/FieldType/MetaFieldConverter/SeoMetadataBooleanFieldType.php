@@ -25,8 +25,8 @@ class SeoMetadataBooleanFieldType extends SeoMetadataDefaultFieldType
     public function fromHash($hash): Meta
     {
         $meta = parent::fromHash($hash);
-        $content = '1' == $hash['meta_content'] ? true : false;
-        $meta->setContent($content);
+        // A ticked box is "1", an unticked one is no content.
+        $meta->setContent('1' === (string) ($hash['meta_content'] ?? '') ? '1' : '');
 
         return $meta;
     }

@@ -23,11 +23,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/**
- * @SuppressWarnings(PHPMD.NPathComplexity)
- */
 class AddNovaSEOMetasFieldTypeCommand extends Command
 {
     public function __construct(
@@ -73,17 +71,17 @@ EOT
         $contentTypes = [];
 
         $groupIdentifier = $input->getOption('group_identifier');
-        if (!empty($groupIdentifier)) {
+        if (is_string($groupIdentifier) && '' !== $groupIdentifier) {
             $contentTypes = $this->contentTypesHelper->getContentTypesByGroup($groupIdentifier);
         }
 
         $identifiers = $input->getOption('identifiers');
-        if (!empty($identifiers)) {
+        if (is_array($identifiers) && [] !== $identifiers) {
             $contentTypes = $this->contentTypesHelper->getContentTypesByIdentifier($identifiers);
         }
 
         $identifier = $input->getOption('identifier');
-        if (!empty($identifier)) {
+        if (is_string($identifier) && '' !== $identifier) {
             $contentTypes = $this->contentTypesHelper->getContentTypesByIdentifier($identifier);
         }
 
@@ -92,13 +90,14 @@ EOT
             /* @var ContentType $contentType */
             $output->writeln("\t- {$contentType->getName($contentType->mainLanguageCode)}");
         }
+        /** @var QuestionHelper $helper */
         $helper = $this->getHelper('question');
         $question = new ConfirmationQuestion(
             "\n<question>Are you sure you want to add novaseometas all these Content Type?</question>[yes]",
             true
         );
 
-        if (!$helper->ask($input, $output, $question)) {
+        if (true !== $helper->ask($input, $output, $question)) {
             $io->success('Nothing to do.');
 
             return 0;

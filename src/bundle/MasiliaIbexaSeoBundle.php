@@ -12,7 +12,7 @@
 
 namespace Masilia\Bundle\IbexaSeo;
 
-use LogicException;
+use Ibexa\Bundle\Core\DependencyInjection\IbexaCoreExtension;
 use Masilia\Contracts\IbexaSeo\FieldType\SeoMetadataFieldTypeInterface;
 use Masilia\Bundle\IbexaSeo\DependencyInjection\Compiler\CustomFallbackPass;
 use Masilia\Bundle\IbexaSeo\DependencyInjection\LegacyNovaEzseoExtension;
@@ -31,8 +31,10 @@ class MasiliaIbexaSeoBundle extends Bundle
         // Accepts the `nova_ezseo:` key of novactive/ezseobundle (read by the extension of this bundle).
         $container->registerExtension(new LegacyNovaEzseoExtension());
         $container->addCompilerPass(new CustomFallbackPass());
-        $eZExtension = $container->getExtension('ibexa');
-        $eZExtension->addPolicyProvider(new PolicyProvider());
+        $ibexaExtension = $container->getExtension('ibexa');
+        if ($ibexaExtension instanceof IbexaCoreExtension) {
+            $ibexaExtension->addPolicyProvider(new PolicyProvider());
+        }
         $container->registerForAutoconfiguration(SeoMetadataFieldTypeInterface::class)
             ->addTag('seometa.fieldtype');
     }
@@ -40,21 +42,7 @@ class MasiliaIbexaSeoBundle extends Bundle
     #[Override]
     public function getContainerExtension(): ?ExtensionInterface
     {
-        if (null === $this->extension) {
-            $extension = $this->createContainerExtension();
-
-            if (null !== $extension) {
-                if (!$extension instanceof ExtensionInterface) {
-                    $fqdn = $extension::class;
-                    $message = 'Extension %s must implement %s.';
-                    throw new LogicException(sprintf($message, $fqdn, ExtensionInterface::class));
-                }
-                $this->extension = $extension;
-            } else {
-                $this->extension = false;
-            }
-        }
-
-        return $this->extension instanceof ExtensionInterface ? $this->extension : null;
+        // The alias of the extension is `masilia_ibexa_seo`, which is what the name of the bundle gives: the check of Symfony is kept.
+        return parent::getContainerExtension();
     }
 }

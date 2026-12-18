@@ -27,9 +27,6 @@ class Type extends FieldType
 {
     public const IDENTIFIER = 'novaseometas';
 
-    /**
-     * @var array
-     */
     protected $settingsSchema = [
         'configuration' => [
             'type' => 'hash',
@@ -112,14 +109,8 @@ class Type extends FieldType
      */
     protected function checkValueStructure(CoreValue $value): void
     {
-        if (!\is_array($value->metas)) {
-            throw new InvalidArgumentType('$value->metas', 'array', $value->metas);
-        }
-
-        foreach ($value->metas as $index => $meta) {
-            if (!$meta instanceof Meta) {
-                throw new InvalidArgumentType('$value->metas['.$index.']', Meta::class, $meta);
-            }
+        if (!$value instanceof Value) {
+            throw new InvalidArgumentType('$value', Value::class, $value);
         }
     }
 
@@ -164,6 +155,10 @@ class Type extends FieldType
      */
     public function toHash(SPIValue $value): array
     {
+        if (!$value instanceof Value) {
+            throw new InvalidArgumentType('$value', Value::class, $value);
+        }
+
         $hash = [];
         foreach ($value->metas as $meta) {
             /* @var Meta $meta */
@@ -207,6 +202,6 @@ class Type extends FieldType
     #[Override]
     public function isEmptyValue(SPIValue $value): bool
     {
-        return null === $value || $value->metas == $this->getEmptyValue()->metas;
+        return !$value instanceof Value || [] === $value->metas;
     }
 }

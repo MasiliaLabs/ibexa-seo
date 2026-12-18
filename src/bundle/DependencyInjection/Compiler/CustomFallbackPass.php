@@ -23,15 +23,20 @@ class CustomFallbackPass implements CompilerPassInterface
     {
         $configs = $container->getExtensionConfig('masilia_ibexa_seo');
 
-        // @todo: How to do that by SiteAccess
-        if (isset($configs[0]['system']['default']['custom_fallback_service'])) {
-            $fallbackService = $configs[0]['system']['default']['custom_fallback_service'];
-            if (null !== $fallbackService) {
-                $container->getDefinition(IbexaSeoExtension::class)->addMethodCall(
-                    'setCustomFallbackService',
-                    [new Reference($fallbackService)]
-                );
+        // @todo: How to do that by SiteAccess. The last configuration that names a service wins.
+        $fallbackService = null;
+        foreach ($configs as $config) {
+            $service = $config['system']['default']['custom_fallback_service'] ?? null;
+            if (is_string($service) && '' !== $service && '~' !== $service) {
+                $fallbackService = $service;
             }
+        }
+
+        if (null !== $fallbackService) {
+            $container->getDefinition(IbexaSeoExtension::class)->addMethodCall(
+                'setCustomFallbackService',
+                [new Reference($fallbackService)]
+            );
         }
     }
 }

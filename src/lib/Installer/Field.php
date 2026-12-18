@@ -38,7 +38,7 @@ class Field
 
         $knowLanguage = array_keys($contentType->getDescriptions());
 
-        if (!\in_array($contentType->mainLanguageCode, $knowLanguage)) {
+        if (!\in_array($contentType->mainLanguageCode, $knowLanguage, true)) {
             $knowLanguage[] = $contentType->mainLanguageCode;
         }
 
@@ -68,7 +68,7 @@ class Field
         try {
             $this->contentTypeService->updateContentTypeDraft($contentTypeDraft, $typeUpdate);
 
-            if (null == $contentTypeDraft->getFieldDefinition($fieldName)) {
+            if (null === $contentTypeDraft->getFieldDefinition($fieldName)) {
                 $this->contentTypeService->addFieldDefinition($contentTypeDraft, $fieldCreateStruct);
             }
 

@@ -48,7 +48,7 @@ class Value extends BaseValue implements Stringable
     public function __toString(): string
     {
         $str = '';
-        if (count($this->metas)) {
+        if ([] !== $this->metas) {
             foreach ($this->metas as $meta) {
                 /* @var Meta $meta */
                 $str .= "{$meta->getName()} = {$meta->getContent()}\n";

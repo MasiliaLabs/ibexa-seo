@@ -14,31 +14,27 @@ namespace Masilia\Lib\IbexaSeo\FieldType\Metas;
 
 use Ibexa\Contracts\Core\FieldType\GatewayBasedStorage;
 use Ibexa\Contracts\Core\FieldType\StorageGatewayInterface;
+use LogicException;
 use Ibexa\Contracts\Core\Persistence\Content\Field;
 use Ibexa\Contracts\Core\Persistence\Content\VersionInfo;
 
 class MetasStorage extends GatewayBasedStorage
 {
     /**
-     * @var MetasStorage\Gateway
-     */
-    protected StorageGatewayInterface $gateway;
-
-    /**
      * Stores value for $field in an external data source.
      */
     public function storeFieldData(VersionInfo $versionInfo, Field $field, ?array $context = null): void
     {
-        if (empty($field->value->externalData)) {
+        if (null === $field->value->externalData || [] === $field->value->externalData) {
             return;
         }
 
-        $metas = $this->gateway->loadFieldData($versionInfo, $field);
-        if ($metas) {
-            $this->gateway->deleteFieldData($versionInfo, [$field->id]);
+        $gateway = $this->metasGateway();
+        if ([] !== $gateway->loadFieldData($versionInfo, $field)) {
+            $gateway->deleteFieldData($versionInfo, [$field->id]);
         }
 
-        $this->gateway->storeFieldData($versionInfo, $field);
+        $gateway->storeFieldData($versionInfo, $field);
     }
 
     /**
@@ -46,7 +42,7 @@ class MetasStorage extends GatewayBasedStorage
      */
     public function getFieldData(VersionInfo $versionInfo, Field $field, ?array $context = null): void
     {
-        $this->gateway->getFieldData($versionInfo, $field);
+        $this->metasGateway()->getFieldData($versionInfo, $field);
     }
 
     /**
@@ -55,7 +51,7 @@ class MetasStorage extends GatewayBasedStorage
      */
     public function deleteFieldData(VersionInfo $versionInfo, array $fieldIds, ?array $context = null): bool
     {
-        $this->gateway->deleteFieldData($versionInfo, $fieldIds);
+        $this->metasGateway()->deleteFieldData($versionInfo, $fieldIds);
 
         return true;
     }
@@ -74,5 +70,15 @@ class MetasStorage extends GatewayBasedStorage
     public function getIndexData(VersionInfo $versionInfo, Field $field, array $context): bool
     {
         return false;
+    }
+
+    private function metasGateway(): MetasStorage\Gateway
+    {
+        $gateway = $this->gateway;
+        if (!$gateway instanceof MetasStorage\Gateway) {
+            throw new LogicException(sprintf('The storage of the metas needs a %s, %s given.', MetasStorage\Gateway::class, StorageGatewayInterface::class));
+        }
+
+        return $gateway;
     }
 }

@@ -7,6 +7,7 @@ use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
 use Ibexa\Contracts\Core\Repository\Values\Content\LocationQuery as Query;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\CriterionInterface;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\SortClause;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
@@ -51,7 +52,7 @@ class QueryFactory
     }
 
     /**
-     * @return Criterion[]
+     * @return list<CriterionInterface>
      */
     public function getCriteria(): array
     {
@@ -94,7 +95,7 @@ class QueryFactory
     }
 
     /**
-     * @return Criterion[]
+     * @return list<CriterionInterface>
      */
     protected function getCriteriaForExcludeConfig(
         array $contentTypeIdentifiers,
@@ -146,13 +147,13 @@ class QueryFactory
         }
 
         return array_map(
-            fn ($criterion) => new Criterion\LogicalNot($criterion),
+            static fn (CriterionInterface $criterion): CriterionInterface => new Criterion\LogicalNot($criterion),
             $criteria
         );
     }
 
     /**
-     * @return Criterion[]
+     * @return list<CriterionInterface>
      */
     protected function getCriteriaForIncludeConfig(
         array $contentTypeIdentifiers,
@@ -163,12 +164,12 @@ class QueryFactory
         $criteria = [];
 
         $validContentTypeIdentifiers = $this->getValidContentTypeIdentifiers($contentTypeIdentifiers);
-        if (count($validContentTypeIdentifiers)) {
+        if ([] !== $validContentTypeIdentifiers) {
             $criteria[] = new Criterion\ContentTypeIdentifier($validContentTypeIdentifiers);
         }
 
         $subtreePaths = $this->getSubtreePathList($subtreeLocationsId);
-        if (count($subtreePaths)) {
+        if ([] !== $subtreePaths) {
             $criteria[] = new Criterion\Subtree($subtreePaths);
         }
 
@@ -215,7 +216,7 @@ class QueryFactory
         $validContentTypeIdentifiers = [];
         foreach ($contentTypeIdentifiers as $contentTypeIdentifier) {
             $contentType = $this->getContentType($contentTypeIdentifier);
-            if ($contentType) {
+            if (null !== $contentType) {
                 $validContentTypeIdentifiers[] = $contentType->identifier;
             }
         }
@@ -237,7 +238,7 @@ class QueryFactory
         $subtreePaths = [];
         foreach ($subtreeLocationsId as $locationId) {
             $includedLocation = $this->getLocation($locationId);
-            if (!$includedLocation) {
+            if (null === $includedLocation) {
                 continue;
             }
             $subtreePaths[] = $includedLocation->pathString;

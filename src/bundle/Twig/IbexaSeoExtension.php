@@ -92,11 +92,7 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
 
     public function getFallbackedMetaContent(ContentInfo $contentInfo, string $metaName): string
     {
-        if ($this->customFallBackService instanceof CustomFallbackInterface) {
-            return $this->customFallBackService->getMetaContent($metaName, $contentInfo);
-        }
-
-        return '';
+        return $this->customFallBackService->getMetaContent($metaName, $contentInfo);
     }
 
     /**
@@ -193,7 +189,7 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
                     $fieldDefinition = $content->getContentType()->getFieldDefinition($fieldDefIdentifier);
                     $configuration = $fieldDefinition->getFieldSettings()['configuration'];
                     // but if we need something is the configuration we take it
-                    if (isset($configuration[$meta->getName()]) && !empty($configuration[$meta->getName()])) {
+                    if (isset($configuration[$meta->getName()]) && '' !== $configuration[$meta->getName()]) {
                         $meta->setContent($configuration[$meta->getName()]);
                     }
                 }

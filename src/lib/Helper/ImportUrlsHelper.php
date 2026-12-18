@@ -50,7 +50,7 @@ class ImportUrlsHelper
             $this->fs->dumpFile($filePath, "Source;Destination;Message;Status\n");
 
             while (false !== ($data = fgetcsv($fileToImport, 1000, ';'))) {
-                if (0 == $counter) {
+                if (0 === $counter) {
                     ++$counter;
                     continue;
                 }
@@ -63,8 +63,8 @@ class ImportUrlsHelper
                     $verifResult = $this->checkUrlDestinationExist($destination);
 
                     if (
-                        ('' != $source || '' != $destination) &&
-                        ($source != $destination) &&
+                        ('' !== $source || '' !== $destination) &&
+                        ($source !== $destination) &&
                         !$verifResult
                     ) {
                         // try to save data in table ezurlwildcard
@@ -133,24 +133,21 @@ class ImportUrlsHelper
 
     public function saveUrls(string $filePath, string $source, string $destination): array
     {
-        $return = [];
         try {
-            $result = $this->urlWildCardService->create($source, $destination, true);
-            if ($result) {
-                $return = [
-                    'source' => $source,
-                    'destination' => $destination,
-                    'msg' => $this->translator->trans('nova.import.list.table.info', [], 'redirect'),
-                    'imported' => 'OK',
-                ];
+            $this->urlWildCardService->create($source, $destination, true);
+            $return = [
+                'source' => $source,
+                'destination' => $destination,
+                'msg' => $this->translator->trans('nova.import.list.table.info', [], 'redirect'),
+                'imported' => 'OK',
+            ];
 
-                $msg = $return['msg'];
-                $status = $return['imported'];
-                $this->fs->appendToFile(
-                    $filePath,
-                    "$source;$destination;$msg;$status\n"
-                );
-            }
+            $msg = $return['msg'];
+            $status = $return['imported'];
+            $this->fs->appendToFile(
+                $filePath,
+                "$source;$destination;$msg;$status\n"
+            );
         } catch (Exception $e) {
             $return = [
                 'source' => $source,

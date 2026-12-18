@@ -12,15 +12,11 @@ class ContentTypesHelper
 
     public function getContentTypesByIdentifier($identifier): array
     {
-        if (str_contains((string) $identifier, ',')) {
-            $contentTypeArray = explode(',', (string) $identifier);
-        } else {
-            $contentTypeArray[] = $identifier;
-        }
+        $contentTypeArray = str_contains((string) $identifier, ',') ? explode(',', (string) $identifier) : [$identifier];
 
         $contentTypesCollection = [];
         foreach ($contentTypeArray as $contentTypeIdentifier) {
-            if (!empty($contentTypeIdentifier)) {
+            if (null !== $contentTypeIdentifier && '' !== $contentTypeIdentifier && false !== $contentTypeIdentifier) {
                 $contentTypesCollection[] = $this->contentTypeService->loadContentTypeByIdentifier(
                     $contentTypeIdentifier
                 );

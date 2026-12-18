@@ -33,9 +33,6 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-/**
- * @SuppressWarnings(PHPMD.NPathComplexity)
- */
 #[\Symfony\Component\Routing\Attribute\Route(path: '/novaseo/redirect')]
 class RedirectController extends Controller
 {
@@ -86,17 +83,14 @@ class RedirectController extends Controller
                     ['url' => $destination],
                     'redirect'
                 );
-            } catch (Exception $e) {
-                $e->getMessage();
+            } catch (Exception) {
+                // The destination is not an address that exists: nothing to report.
             }
 
             if (('' !== $source || '' !== $destination) && ($source !== $destination) && (null === $urlExists)) {
                 try {
-                    $result = $this->urlWildcardService->create($source, $destination, $forward);
-
-                    if ($result) {
-                        $messages[] = $source.' '.$this->translator->trans('nova.redirect.create.info', [], 'redirect');
-                    }
+                    $this->urlWildcardService->create($source, $destination, $forward);
+                    $messages[] = $source.' '.$this->translator->trans('nova.redirect.create.info', [], 'redirect');
                 } catch (Exception $e) {
                     $message = explode(':', $e->getMessage());
                     $errors[] = isset($message[1]) ? $source.' '.$message[1] : $e->getMessage();
@@ -142,7 +136,7 @@ class RedirectController extends Controller
         $urlWildCardChoice = $request->get('WildcardIDList');
 
         try {
-            if ($urlWildCardChoice) {
+            if (is_array($urlWildCardChoice) && [] !== $urlWildCardChoice) {
                 foreach ($urlWildCardChoice as $item) {
                     $urlWildCard = $this->urlWildcardService->load($item);
                     $this->urlWildcardService->remove($urlWildCard);
@@ -206,7 +200,7 @@ class RedirectController extends Controller
 
         $lastUrlImported = $session->get('IMPORT_URL');
 
-        if ($lastUrlImported) {
+        if (is_array($lastUrlImported)) {
             $page = $request->query->get('page') ?? 1;
             $pagerfanta = new Pagerfanta(new ArrayAdapter($lastUrlImported['return']));
 
@@ -263,7 +257,7 @@ class RedirectController extends Controller
         $log = $this->entityManager->getRepository(RedirectImportHistory::class)->find($id);
         if ($log instanceof RedirectImportHistory) {
             $fileContent = $this->importUrlsHelper->downloadFile($log);
-            if ($fileContent) {
+            if (null !== $fileContent && '' !== $fileContent) {
                 $response = new Response($fileContent);
                 $disposition = $response->headers->makeDisposition(
                     ResponseHeaderBag::DISPOSITION_INLINE,
