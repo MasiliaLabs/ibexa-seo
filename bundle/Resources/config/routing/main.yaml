@@ -1,8 +1,0 @@
-_novaezseoRoutes:
-    resource: "@NovaeZSEOBundle/Controller/"
-    type:     attribute
-    prefix:   /
-
-_novaezseo_admin_ui:
-    resource: "@NovaeZSEOBundle/Controller/Admin"
-    type:     attribute

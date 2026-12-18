@@ -1,2 +1,2 @@
 _novaezseo_routes:
-    resource: '@NovaeZSEOBundle/Resources/config/routing/main.yaml'
+    resource: '@MasiliaIbexaSeoBundle/Resources/config/routing/main.yaml'

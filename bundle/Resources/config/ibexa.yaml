@@ -1,7 +1,0 @@
-orm:
-  entity_mappings:
-    NovaeZSEOBundle:
-      is_bundle: true
-      type: attribute
-      dir: Entity
-      prefix: Novactive\Bundle\eZSEOBundle\Entity

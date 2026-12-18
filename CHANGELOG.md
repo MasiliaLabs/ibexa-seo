@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to `masilia/ibexa-seo` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/) (before 1.0, a minor version may contain breaking changes).
+
+## [Unreleased]
+
+### Changed
+- Fork of [Novactive/NovaeZSEOBundle](https://github.com/Novactive/NovaeZSEOBundle) (v8.0.2, MIT) rebuilt on the layout of the Masilia packages: `src/bundle`, `src/lib`, `src/contracts`.
+- **Namespaces** (breaking for code that extends the classes): `Novactive\Bundle\eZSEOBundle\Core\…` is now `Masilia\Lib\IbexaSeo\…`, the two interfaces (`CustomFallbackInterface`, `SeoMetadataFieldTypeInterface`) are in `Masilia\Contracts\IbexaSeo\…`, and the rest is in `Masilia\Bundle\IbexaSeo\…`. The bundle class is `MasiliaIbexaSeoBundle`, the Twig namespace `@MasiliaIbexaSeo`.
+- Unchanged on purpose, so that a site keeps working: the configuration key `nova_ezseo`, the field type `novaseometas`, the table `novaseo_meta`, the routes and the Twig filters.
+- `composer.json`: `masilia/ibexa-seo` (it `replace`s `novactive/ezseobundle`), explicit requirements.
+- The upstream workflows that closed every issue and pull request (subtree split) are removed; CI and release follow `masilia/ibexa-dev-tools`.
+
+### Known
+- `phpstan-baseline.neon` holds the errors of the upstream code (level 5); it is reduced as the code is fixed.

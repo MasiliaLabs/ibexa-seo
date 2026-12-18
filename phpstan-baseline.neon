@@ -1,0 +1,541 @@
+parameters:
+	ignoreErrors:
+		-
+			rawMessage: 'Call to an undefined method Symfony\Component\Console\Helper\HelperInterface::ask().'
+			identifier: method.notFound
+			count: 1
+			path: src/bundle/Command/AddNovaSEOMetasFieldTypeCommand.php
+
+		-
+			rawMessage: 'Construct empty() is not allowed. Use more strict comparison.'
+			identifier: empty.notAllowed
+			count: 3
+			path: src/bundle/Command/AddNovaSEOMetasFieldTypeCommand.php
+
+		-
+			rawMessage: 'Masilia\Lib\IbexaSeo\Converter\ContentTypesHelper is a class of the package Lib, which this package (IbexaSeo) may only use through its contracts (Masilia\Contracts\Lib).'
+			identifier: masilia.otherPackageInternals
+			count: 1
+			path: src/bundle/Command/AddNovaSEOMetasFieldTypeCommand.php
+
+		-
+			rawMessage: 'Masilia\Lib\IbexaSeo\Installer\Field is a class of the package Lib, which this package (IbexaSeo) may only use through its contracts (Masilia\Contracts\Lib).'
+			identifier: masilia.otherPackageInternals
+			count: 1
+			path: src/bundle/Command/AddNovaSEOMetasFieldTypeCommand.php
+
+		-
+			rawMessage: 'PHPDoc tag @SuppressWarnings has invalid value ((PHPMD.NPathComplexity)): Unexpected token ".NPathComplexity)", expected '')'' at offset 30 on line 2'
+			identifier: phpDoc.parseError
+			count: 1
+			path: src/bundle/Command/AddNovaSEOMetasFieldTypeCommand.php
+
+		-
+			rawMessage: 'Call to method Exception::getMessage() on a separate line has no effect.'
+			identifier: method.resultUnused
+			count: 1
+			path: src/bundle/Controller/Admin/RedirectController.php
+
+		-
+			rawMessage: If condition is always true.
+			identifier: if.alwaysTrue
+			count: 1
+			path: src/bundle/Controller/Admin/RedirectController.php
+
+		-
+			rawMessage: 'Masilia\Lib\IbexaSeo\Helper\ImportUrlsHelper is a class of the package Lib, which this package (IbexaSeo) may only use through its contracts (Masilia\Contracts\Lib).'
+			identifier: masilia.otherPackageInternals
+			count: 1
+			path: src/bundle/Controller/Admin/RedirectController.php
+
+		-
+			rawMessage: 'Only booleans are allowed in an if condition, Ibexa\Contracts\Core\Repository\Values\Content\URLWildcard given.'
+			identifier: if.condNotBoolean
+			count: 1
+			path: src/bundle/Controller/Admin/RedirectController.php
+
+		-
+			rawMessage: 'Only booleans are allowed in an if condition, mixed given.'
+			identifier: if.condNotBoolean
+			count: 2
+			path: src/bundle/Controller/Admin/RedirectController.php
+
+		-
+			rawMessage: 'Only booleans are allowed in an if condition, string|null given.'
+			identifier: if.condNotBoolean
+			count: 1
+			path: src/bundle/Controller/Admin/RedirectController.php
+
+		-
+			rawMessage: 'PHPDoc tag @SuppressWarnings has invalid value ((PHPMD.NPathComplexity)): Unexpected token ".NPathComplexity)", expected '')'' at offset 30 on line 2'
+			identifier: phpDoc.parseError
+			count: 1
+			path: src/bundle/Controller/Admin/RedirectController.php
+
+		-
+			rawMessage: 'Parameter #3 $forward of method Ibexa\Core\Event\URLWildcardService::create() expects bool, string given.'
+			identifier: argument.type
+			count: 1
+			path: src/bundle/Controller/Admin/RedirectController.php
+
+		-
+			rawMessage: 'Construct empty() is not allowed. Use more strict comparison.'
+			identifier: empty.notAllowed
+			count: 1
+			path: src/bundle/Controller/SEOController.php
+
+		-
+			rawMessage: 'PHPDoc tag @SuppressWarnings has invalid value ((PHPMD.NPathComplexity)): Unexpected token ".NPathComplexity)", expected '')'' at offset 34 on line 2'
+			identifier: phpDoc.parseError
+			count: 1
+			path: src/bundle/Controller/SEOController.php
+
+		-
+			rawMessage: 'Masilia\Lib\IbexaSeo\Sitemap\QueryFactory is a class of the package Lib, which this package (IbexaSeo) may only use through its contracts (Masilia\Contracts\Lib).'
+			identifier: masilia.otherPackageInternals
+			count: 1
+			path: src/bundle/Controller/SitemapController.php
+
+		-
+			rawMessage: 'Only booleans are allowed in a ternary operator condition, DateTime given.'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: src/bundle/Controller/SitemapController.php
+
+		-
+			rawMessage: Ternary operator condition is always true.
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: src/bundle/Controller/SitemapController.php
+
+		-
+			rawMessage: 'Strict comparison using !== between null and mixed will always evaluate to true.'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: src/bundle/DependencyInjection/Compiler/CustomFallbackPass.php
+
+		-
+			rawMessage: Class Masilia\Bundle\IbexaSeo\DependencyInjection\MasiliaIbexaSeoExtension extends internal class Symfony\Component\HttpKernel\DependencyInjection\Extension.
+			identifier: class.extendsInternalClass
+			count: 1
+			path: src/bundle/DependencyInjection/MasiliaIbexaSeoExtension.php
+
+		-
+			rawMessage: 'Masilia\Lib\IbexaSeo\FieldType\MetaFieldConverter\SeoMetadataFieldTypeRegistry is a class of the package Lib, which this package (IbexaSeo) may only use through its contracts (Masilia\Contracts\Lib).'
+			identifier: masilia.otherPackageInternals
+			count: 1
+			path: src/bundle/Form/Type/MetaType.php
+
+		-
+			rawMessage: 'Masilia\Lib\IbexaSeo\Meta is a class of the package Lib, which this package (IbexaSeo) may only use through its contracts (Masilia\Contracts\Lib).'
+			identifier: masilia.otherPackageInternals
+			count: 1
+			path: src/bundle/Form/Type/MetaType.php
+
+		-
+			rawMessage: 'Masilia\Lib\IbexaSeo\FieldType\Metas\Value is a class of the package Lib, which this package (IbexaSeo) may only use through its contracts (Masilia\Contracts\Lib).'
+			identifier: masilia.otherPackageInternals
+			count: 1
+			path: src/bundle/Form/Type/MetasFieldType.php
+
+		-
+			rawMessage: 'Call to an undefined method Symfony\Component\DependencyInjection\Extension\ExtensionInterface::addPolicyProvider().'
+			identifier: method.notFound
+			count: 1
+			path: src/bundle/MasiliaIbexaSeoBundle.php
+
+		-
+			rawMessage: Instanceof between Symfony\Component\DependencyInjection\Extension\ExtensionInterface and Symfony\Component\DependencyInjection\Extension\ExtensionInterface will always evaluate to true.
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/bundle/MasiliaIbexaSeoBundle.php
+
+		-
+			rawMessage: 'Construct empty() is not allowed. Use more strict comparison.'
+			identifier: empty.notAllowed
+			count: 1
+			path: src/bundle/Twig/IbexaSeoExtension.php
+
+		-
+			rawMessage: Instanceof between Masilia\Contracts\IbexaSeo\CustomFallbackInterface and Masilia\Contracts\IbexaSeo\CustomFallbackInterface will always evaluate to true.
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/bundle/Twig/IbexaSeoExtension.php
+
+		-
+			rawMessage: 'Masilia\Lib\IbexaSeo\FieldType\Metas\Value is a class of the package Lib, which this package (IbexaSeo) may only use through its contracts (Masilia\Contracts\Lib).'
+			identifier: masilia.otherPackageInternals
+			count: 1
+			path: src/bundle/Twig/IbexaSeoExtension.php
+
+		-
+			rawMessage: 'Masilia\Lib\IbexaSeo\Meta is a class of the package Lib, which this package (IbexaSeo) may only use through its contracts (Masilia\Contracts\Lib).'
+			identifier: masilia.otherPackageInternals
+			count: 1
+			path: src/bundle/Twig/IbexaSeoExtension.php
+
+		-
+			rawMessage: 'Masilia\Lib\IbexaSeo\MetaNameSchema is a class of the package Lib, which this package (IbexaSeo) may only use through its contracts (Masilia\Contracts\Lib).'
+			identifier: masilia.otherPackageInternals
+			count: 1
+			path: src/bundle/Twig/IbexaSeoExtension.php
+
+		-
+			rawMessage: Negated boolean expression is always false.
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: src/bundle/Twig/IbexaSeoExtension.php
+
+		-
+			rawMessage: 'Only booleans are allowed in a negated boolean, Masilia\Contracts\IbexaSeo\CustomFallbackInterface given.'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: src/bundle/Twig/IbexaSeoExtension.php
+
+		-
+			rawMessage: Result of && is always false.
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: src/bundle/Twig/IbexaSeoExtension.php
+
+		-
+			rawMessage: Unreachable statement - code above always terminates.
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/bundle/Twig/IbexaSeoExtension.php
+
+		-
+			rawMessage: 'Masilia\Lib\IbexaSeo\Meta is a class of the package Lib, which this package (IbexaSeo) may only use through its contracts (Masilia\Contracts\Lib).'
+			identifier: masilia.otherPackageInternals
+			count: 1
+			path: src/contracts/FieldType/SeoMetadataFieldTypeInterface.php
+
+		-
+			rawMessage: 'Construct empty() is not allowed. Use more strict comparison.'
+			identifier: empty.notAllowed
+			count: 1
+			path: src/lib/Converter/ContentTypesHelper.php
+
+		-
+			rawMessage: Implicit array creation is not allowed - variable $contentTypeArray does not exist.
+			identifier: variable.implicitArray
+			count: 1
+			path: src/lib/Converter/ContentTypesHelper.php
+
+		-
+			rawMessage: 'Loose comparison via "==" between string and mixed is not allowed.'
+			identifier: equal.notAllowed
+			count: 1
+			path: src/lib/FieldType/MetaFieldConverter/SeoMetadataBooleanFieldType.php
+
+		-
+			rawMessage: 'Parameter #1 $content of method Masilia\Lib\IbexaSeo\Meta::setContent() expects string|null, bool given.'
+			identifier: argument.type
+			count: 1
+			path: src/lib/FieldType/MetaFieldConverter/SeoMetadataBooleanFieldType.php
+
+		-
+			rawMessage: Instantiation of internal class Ibexa\Core\FieldType\FieldSettings.
+			identifier: new.internalClass
+			count: 1
+			path: src/lib/FieldType/Metas/Converter.php
+
+		-
+			rawMessage: Access to protected property Ibexa\Contracts\ContentForms\Data\Content\FieldData::$fieldDefinition.
+			identifier: property.protected
+			count: 1
+			path: src/lib/FieldType/Metas/FormMapper.php
+
+		-
+			rawMessage: 'Loose comparison via "!=" between string and mixed is not allowed.'
+			identifier: notEqual.notAllowed
+			count: 1
+			path: src/lib/FieldType/Metas/FormMapper.php
+
+		-
+			rawMessage: 'Masilia\Bundle\IbexaSeo\Form\Type\MetasFieldType is a class of the package IbexaSeo, which this package (Lib) may only use through its contracts (Masilia\Contracts\IbexaSeo).'
+			identifier: masilia.otherPackageInternals
+			count: 1
+			path: src/lib/FieldType/Metas/FormMapper.php
+
+		-
+			rawMessage: 'Construct empty() is not allowed. Use more strict comparison.'
+			identifier: empty.notAllowed
+			count: 1
+			path: src/lib/FieldType/Metas/MetasStorage.php
+
+		-
+			rawMessage: 'Only booleans are allowed in an if condition, array given.'
+			identifier: if.condNotBoolean
+			count: 1
+			path: src/lib/FieldType/Metas/MetasStorage.php
+
+		-
+			rawMessage: PHPDoc type Masilia\Lib\IbexaSeo\FieldType\Metas\MetasStorage\Gateway of property Masilia\Lib\IbexaSeo\FieldType\Metas\MetasStorage::$gateway is not the same as PHPDoc type Ibexa\Contracts\Core\FieldType\StorageGatewayInterface of overridden property Ibexa\Contracts\Core\FieldType\GatewayBasedStorage<Ibexa\Contracts\Core\FieldType\StorageGatewayInterface>::$gateway.
+			identifier: property.phpDocType
+			count: 1
+			path: src/lib/FieldType/Metas/MetasStorage.php
+
+		-
+			rawMessage: 'Return type (void) of method Masilia\Lib\IbexaSeo\FieldType\Metas\MetasStorage::deleteFieldData() should be compatible with return type (bool) of method Ibexa\Contracts\Core\FieldType\FieldStorage::deleteFieldData()'
+			identifier: method.childReturnType
+			count: 2
+			path: src/lib/FieldType/Metas/MetasStorage.php
+
+		-
+			rawMessage: Access to an undefined property Ibexa\Contracts\Core\FieldType\Value::$metas.
+			identifier: property.notFound
+			count: 1
+			path: src/lib/FieldType/Metas/Type.php
+
+		-
+			rawMessage: Access to an undefined property Ibexa\Core\FieldType\Value::$metas.
+			identifier: property.notFound
+			count: 2
+			path: src/lib/FieldType/Metas/Type.php
+
+		-
+			rawMessage: 'Loose comparison via "==" between mixed and array<Masilia\Lib\IbexaSeo\Meta> is not allowed.'
+			identifier: equal.notAllowed
+			count: 1
+			path: src/lib/FieldType/Metas/Type.php
+
+		-
+			rawMessage: PHPDoc type array of property Masilia\Lib\IbexaSeo\FieldType\Metas\Type::$settingsSchema is not the same as PHPDoc type mixed of overridden property Ibexa\Core\FieldType\FieldType::$settingsSchema.
+			identifier: property.phpDocType
+			count: 1
+			path: src/lib/FieldType/Metas/Type.php
+
+		-
+			rawMessage: 'Strict comparison using === between null and Ibexa\Core\FieldType\Value will always evaluate to false.'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/lib/FieldType/Metas/Type.php
+
+		-
+			rawMessage: 'Only booleans are allowed in an if condition, int<0, max> given.'
+			identifier: if.condNotBoolean
+			count: 1
+			path: src/lib/FieldType/Metas/Value.php
+
+		-
+			rawMessage: 'Call to method createBinaryFile() of internal class Ibexa\Core\IO\IOService from outside its root namespace Ibexa.'
+			identifier: method.internalClass
+			count: 1
+			path: src/lib/Helper/ImportUrlsHelper.php
+
+		-
+			rawMessage: 'Call to method getFileContents() of internal class Ibexa\Core\IO\IOService from outside its root namespace Ibexa.'
+			identifier: method.internalClass
+			count: 1
+			path: src/lib/Helper/ImportUrlsHelper.php
+
+		-
+			rawMessage: 'Call to method loadBinaryFile() of internal class Ibexa\Core\IO\IOService from outside its root namespace Ibexa.'
+			identifier: method.internalClass
+			count: 1
+			path: src/lib/Helper/ImportUrlsHelper.php
+
+		-
+			rawMessage: 'Call to method newBinaryCreateStructFromLocalFile() of internal class Ibexa\Core\IO\IOService from outside its root namespace Ibexa.'
+			identifier: method.internalClass
+			count: 1
+			path: src/lib/Helper/ImportUrlsHelper.php
+
+		-
+			rawMessage: If condition is always true.
+			identifier: if.alwaysTrue
+			count: 1
+			path: src/lib/Helper/ImportUrlsHelper.php
+
+		-
+			rawMessage: 'Loose comparison via "!=" between string and string is not allowed.'
+			identifier: notEqual.notAllowed
+			count: 3
+			path: src/lib/Helper/ImportUrlsHelper.php
+
+		-
+			rawMessage: 'Loose comparison via "==" between int and int is not allowed.'
+			identifier: equal.notAllowed
+			count: 1
+			path: src/lib/Helper/ImportUrlsHelper.php
+
+		-
+			rawMessage: 'Masilia\Bundle\IbexaSeo\Entity\RedirectImportHistory is a class of the package IbexaSeo, which this package (Lib) may only use through its contracts (Masilia\Contracts\IbexaSeo).'
+			identifier: masilia.otherPackageInternals
+			count: 1
+			path: src/lib/Helper/ImportUrlsHelper.php
+
+		-
+			rawMessage: 'Only booleans are allowed in an if condition, Ibexa\Contracts\Core\Repository\Values\Content\URLWildcard given.'
+			identifier: if.condNotBoolean
+			count: 1
+			path: src/lib/Helper/ImportUrlsHelper.php
+
+		-
+			rawMessage: 'Parameter #3 $forward of method Ibexa\Contracts\Core\Repository\URLWildcardService::create() expects bool, string given.'
+			identifier: argument.type
+			count: 1
+			path: src/lib/Helper/ImportUrlsHelper.php
+
+		-
+			rawMessage: 'Parameter $ioService of method Masilia\Lib\IbexaSeo\Helper\ImportUrlsHelper::__construct() has typehint with internal class Ibexa\Core\IO\IOService.'
+			identifier: parameter.internalClass
+			count: 1
+			path: src/lib/Helper/ImportUrlsHelper.php
+
+		-
+			rawMessage: Property $ioService references internal class Ibexa\Core\IO\IOService in its type.
+			identifier: property.internalClass
+			count: 1
+			path: src/lib/Helper/ImportUrlsHelper.php
+
+		-
+			rawMessage: 'Call to function in_array() requires parameter #3 to be set.'
+			identifier: function.strict
+			count: 1
+			path: src/lib/Installer/Field.php
+
+		-
+			rawMessage: 'Loose comparison via "==" between null and Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition|null is not allowed.'
+			identifier: equal.notAllowed
+			count: 1
+			path: src/lib/Installer/Field.php
+
+		-
+			rawMessage: Access to an undefined property Ibexa\Contracts\Core\FieldType\Value::$uri.
+			identifier: property.notFound
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: Access to property $fieldTypeRegistry of internal class Ibexa\Core\Repository\NameSchema\NameSchemaService from outside its root namespace Ibexa.
+			identifier: property.internalClass
+			count: 2
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: 'Call to method __construct() of internal class Ibexa\Core\Repository\Mapper\ContentTypeDomainMapper from outside its root namespace Ibexa.'
+			identifier: method.internalClass
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: 'Call to method __construct() of internal class Ibexa\Core\Repository\NameSchema\NameSchemaService from outside its root namespace Ibexa.'
+			identifier: method.internalClass
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: 'Call to method buildFieldDefinitionDomainObject() of internal class Ibexa\Core\Repository\Mapper\ContentTypeDomainMapper from outside its root namespace Ibexa.'
+			identifier: method.internalClass
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: 'Call to method getFieldType() of internal class Ibexa\Core\FieldType\FieldTypeRegistry from outside its root namespace Ibexa.'
+			identifier: method.internalClass
+			count: 2
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: 'Call to method resolveNameSchema() of internal class Ibexa\Core\Repository\NameSchema\NameSchemaService from outside its root namespace Ibexa.'
+			identifier: method.internalClass
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: Class Masilia\Lib\IbexaSeo\MetaNameSchema extends internal class Ibexa\Core\Repository\NameSchema\NameSchemaService.
+			identifier: class.extendsInternalClass
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: Instantiation of internal class Ibexa\Core\Repository\Mapper\ContentTypeDomainMapper.
+			identifier: new.internalClass
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: Instantiation of internal class Ibexa\Core\Repository\Values\Content\VersionInfo.
+			identifier: new.internalClass
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: 'Only booleans are allowed in a negated boolean, mixed given.'
+			identifier: booleanNot.exprNotBoolean
+			count: 2
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: 'Only booleans are allowed in a negated boolean, string|null given.'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: 'Only booleans are allowed in an if condition, Ibexa\Contracts\Core\FieldType\Value|null given.'
+			identifier: if.condNotBoolean
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: 'PHPDoc tag @SuppressWarnings has invalid value ((PHPMD.NPathComplexity)): Unexpected token ".NPathComplexity)", expected '')'' at offset 34 on line 2'
+			identifier: phpDoc.parseError
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: 'Parameter #1 $value of method Masilia\Lib\IbexaSeo\MetaNameSchema::getVariation() expects Ibexa\Core\FieldType\Image\Value, Ibexa\Contracts\Core\FieldType\Value given.'
+			identifier: argument.type
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: 'Parameter $fieldTypeRegistry of method Masilia\Lib\IbexaSeo\MetaNameSchema::__construct() has typehint with internal class Ibexa\Core\FieldType\FieldTypeRegistry.'
+			identifier: parameter.internalClass
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: Property $contentTypeDomainMapper references internal class Ibexa\Core\Repository\Mapper\ContentTypeDomainMapper in its type.
+			identifier: property.internalClass
+			count: 1
+			path: src/lib/MetaNameSchema.php
+
+		-
+			rawMessage: 'Method Masilia\Lib\IbexaSeo\Sitemap\QueryFactory::getCriteriaForExcludeConfig() should return array<Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion> but returns list<Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion\LogicalNot>.'
+			identifier: return.type
+			count: 1
+			path: src/lib/Sitemap/QueryFactory.php
+
+		-
+			rawMessage: 'Only booleans are allowed in a negated boolean, Ibexa\Contracts\Core\Repository\Values\Content\Location|null given.'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: src/lib/Sitemap/QueryFactory.php
+
+		-
+			rawMessage: 'Only booleans are allowed in an if condition, Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType|null given.'
+			identifier: if.condNotBoolean
+			count: 1
+			path: src/lib/Sitemap/QueryFactory.php
+
+		-
+			rawMessage: 'Only booleans are allowed in an if condition, int<0, max> given.'
+			identifier: if.condNotBoolean
+			count: 2
+			path: src/lib/Sitemap/QueryFactory.php
+
+		-
+			rawMessage: Casting to string something that's already string.
+			identifier: cast.useless
+			count: 4
+			path: src/lib/UrlWildcardRouter.php
+
+		-
+			rawMessage: Variable $requestedPath might not be defined.
+			identifier: variable.undefined
+			count: 1
+			path: src/lib/UrlWildcardRouter.php

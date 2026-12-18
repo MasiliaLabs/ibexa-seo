@@ -1,0 +1,11 @@
+includes:
+    - vendor/masilia/ibexa-dev-tools/config/phpstan.neon
+    - vendor/masilia/ibexa-dev-tools/config/layers.neon
+    - phpstan-baseline.neon
+
+parameters:
+    paths:
+        - src
+    # Level raised step by step: the code comes from a fork that was never analysed.
+    level: 5
+    reportUnmatchedIgnoredErrors: false

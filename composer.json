@@ -1,47 +1,92 @@
 {
-    "name": "novactive/ezseobundle",
-    "description": "Novactive eZ SEO Bundle is an Ibexa Platform bundle for SEO simplications. metas, sitemaps, robots.txt, etc.",
+    "name": "masilia/ibexa-seo",
+    "description": "SEO for an Ibexa site: metas per content with fallbacks, sitemaps, robots.txt, redirections and site verification (fork of novactive/ezseobundle, rebuilt for Ibexa 5 on the Masilia package layout)",
     "keywords": [
-        "seo",
         "ibexa",
-        "novactive",
+        "ibexa-dxp",
+        "ibexa-5",
+        "symfony-bundle",
+        "seo",
         "metas",
+        "sitemap",
         "robots.txt",
-        "sitemap"
+        "redirects"
     ],
-    "homepage": "https://github.com/Novactive/NovaeZSEOBundle",
-    "type": "ibexa-bundle",
+    "homepage": "https://github.com/MasiliaLabs/ibexa-seo",
+    "license": "MIT",
     "authors": [
         {
-            "name": "AlmaviaCX",
-            "homepage": "https://almaviacx.com/expertises/web-mobile/",
-            "email": "dirtech.web@almaviacx.com"
+            "name": "MasiliaLabs",
+            "homepage": "https://github.com/MasiliaLabs"
         },
         {
-            "name": "Sebastien Morel",
-            "homepage": "https://github.com/Plopix",
-            "email": "morel.seb@gmail.com"
+            "name": "AlmaviaCX (Novactive eZ SEO Bundle, original work)",
+            "homepage": "https://github.com/Novactive/NovaeZSEOBundle"
         }
     ],
-    "license": [
-        "MIT"
-    ],
+    "support": {
+        "issues": "https://github.com/MasiliaLabs/ibexa-seo/issues",
+        "source": "https://github.com/MasiliaLabs/ibexa-seo",
+        "security": "https://github.com/MasiliaLabs/ibexa-seo/security/policy"
+    },
+    "type": "ibexa-bundle",
     "require": {
         "php": "^8.3",
         "ext-dom": "*",
-        "ext-pdo": "*",
         "ext-json": "*",
-        "ibexa/core": "^5.0"
+        "doctrine/dbal": "^3.10 || ^4.0",
+        "doctrine/doctrine-bundle": "^2.13",
+        "doctrine/orm": "^2.20 || ^3.0",
+        "ibexa/admin-ui": "^5.0",
+        "ibexa/core": "^5.0",
+        "ibexa/fieldtype-richtext": "^5.0",
+        "symfony/config": "^7.4",
+        "symfony/console": "^7.4",
+        "symfony/dependency-injection": "^7.4",
+        "symfony/event-dispatcher-contracts": "^3.0",
+        "symfony/form": "^7.4",
+        "symfony/framework-bundle": "^7.4",
+        "symfony/http-foundation": "^7.4",
+        "symfony/http-kernel": "^7.4",
+        "symfony/routing": "^7.4",
+        "symfony/yaml": "^7.4",
+        "twig/twig": "^3.0"
+    },
+    "require-dev": {
+        "masilia/ibexa-dev-tools": "^1.0",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5",
+        "rector/rector": "^2.9"
+    },
+    "replace": {
+        "novactive/ezseobundle": "*"
     },
     "autoload": {
         "psr-4": {
-            "Novactive\\Bundle\\eZSEOBundle\\": "bundle"
+            "Masilia\\Bundle\\IbexaSeo\\": "src/bundle/",
+            "Masilia\\Contracts\\IbexaSeo\\": "src/contracts/",
+            "Masilia\\Lib\\IbexaSeo\\": "src/lib/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Masilia\\IbexaSeo\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "phpunit": "phpunit",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "test": [
+            "@phpunit",
+            "@phpstan"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    },
     "extra": {
-        "thanks": {
-            "name": "ibexa/core",
-            "url": "https://github.com/ibexa/core"
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
         }
     }
 }

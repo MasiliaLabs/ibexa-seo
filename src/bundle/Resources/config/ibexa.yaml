@@ -1,0 +1,7 @@
+orm:
+  entity_mappings:
+    MasiliaIbexaSeoBundle:
+      is_bundle: true
+      type: attribute
+      dir: Entity
+      prefix: Masilia\Bundle\IbexaSeo\Entity

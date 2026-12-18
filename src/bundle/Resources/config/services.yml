@@ -1,0 +1,106 @@
+parameters:
+    novactive.novaseobundle.default.admin_user_id: 14
+    novactive.novaseobundle.default.meta_field_name: Metas
+    novactive.novaseobundle.default.meta_field_description: Metas for Search Engine Optimizations
+    novactive.novaseobundle.default.meta_field_group: novaseo
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+        bind:
+            $entityManager: '@ibexa.doctrine.orm.entity_manager'
+
+    Masilia\Lib\IbexaSeo\FieldType\MetaFieldConverter\:
+        resource: '../../../lib/FieldType/MetaFieldConverter/*'
+
+    # Marking fieldtype as unindexable for ibexa platform solr bundle to stop errors
+    novactive.novaseobundle.field_type.novaseometas.indexable.unindexed:
+        class: Ibexa\Core\FieldType\Unindexed
+        tags:
+            - { name: ibexa.field_type.indexable, alias: novaseometas }
+
+    Masilia\Lib\IbexaSeo\FieldType\Metas\MetasStorage:
+        arguments:
+            $gateway: '@Masilia\Lib\IbexaSeo\FieldType\Metas\MetasStorage\Gateway\DoctrineStorage'
+        public: true
+        tags:
+            - { name: ibexa.field_type.storage.external.handler, alias: novaseometas }
+
+    Masilia\Lib\IbexaSeo\FieldType\Metas\MetasStorage\Gateway\DoctrineStorage:
+        arguments:
+            $connection: "@ibexa.api.storage_engine.legacy.connection"
+
+    Masilia\Lib\IbexaSeo\FieldType\Metas\Converter:
+        tags:
+            - { name: ibexa.field_type.storage.legacy.converter, alias: novaseometas, lazy: true, callback: '::create' }
+
+    Masilia\Lib\IbexaSeo\FieldType\Metas\FormMapper:
+        tags:
+            - { name: ibexa.admin_ui.field_type.form.mapper.definition, fieldType: novaseometas }
+            - { name: ibexa.admin_ui.field_type.form.mapper.value, fieldType: novaseometas }
+
+    # OTHER SERVICES
+    Masilia\Bundle\IbexaSeo\Controller\:
+        resource: '../../Controller'
+        exclude: '../../Controller/Admin'
+        tags: ['controller.service_arguments']
+        bind:
+            $fieldHelper: '@Ibexa\Core\Helper\FieldHelper'
+
+    Masilia\Bundle\IbexaSeo\Controller\Admin\:
+        resource: '../../Controller/Admin'
+        parent: Ibexa\Contracts\AdminUi\Controller\Controller
+        tags: ['controller.service_arguments']
+
+    Masilia\Bundle\IbexaSeo\Twig\IbexaSeoExtension:
+        calls:
+            - setCustomFallbackService: [ '@Masilia\Lib\IbexaSeo\DummyCustomFallback' ]
+    Masilia\Lib\IbexaSeo\DummyCustomFallback: ~
+
+    Masilia\Lib\IbexaSeo\MetaNameSchema:
+        lazy: true
+        arguments:
+            $contentTypeHandler: '@Ibexa\Contracts\Core\Persistence\Content\Type\Handler'
+            $languageHandler: '@Ibexa\Contracts\Core\Persistence\Content\Language\Handler'
+            $translationHelper: '@Ibexa\Core\Helper\TranslationHelper'
+        calls:
+            - [setRichTextConverter, ['@Ibexa\FieldTypeRichText\RichText\Converter\Html5']]
+            # Note: injecting lower layer Variation Handler (AliasGenerator) as a workaround for missing Public API objects context
+            - [setImageVariationService, ["@ibexa.image_alias.imagine.alias_generator"]]
+
+    Masilia\Lib\IbexaSeo\Installer\Field: ~
+
+    Masilia\Bundle\IbexaSeo\Command\AddNovaSEOMetasFieldTypeCommand: ~
+
+    Masilia\Lib\IbexaSeo\Converter\ContentTypesHelper: ~
+
+    Masilia\Bundle\IbexaSeo\Listener\AdminTopMenu:
+        arguments:
+            $permissionResolver: '@Ibexa\Contracts\Core\Repository\PermissionResolver'
+        tags:
+            - { name: kernel.event_listener, event: "ezplatform_admin_ui.menu_configure.main_menu", method: "onMenuConfigure",  priority: -100 }
+
+    Masilia\Lib\IbexaSeo\Helper\ImportUrlsHelper:
+        arguments:
+            $ioService: '@ezseo_importurls.ibexa.core.io_service'
+            $cacheDirectory: '%kernel.cache_dir%'
+
+    Masilia\Lib\IbexaSeo\Sitemap\QueryFactory: ~
+
+    Masilia\Lib\IbexaSeo\UrlWildcardRouter:
+        arguments:
+            - '@ibexa.api.service.url_wildcard'
+            - '@Ibexa\Core\MVC\Symfony\Routing\Generator\UrlAliasGenerator'
+            - '@router.request_context'
+        calls:
+            - [setLogger, ['@?logger']]
+            - [setWildcardService, ['@ibexa.api.service.url_wildcard']]
+        tags:
+            - { name: router, priority: 2000 }
+
+    novactive.novaseobundle.form.type.meta:
+        class: Masilia\Bundle\IbexaSeo\Form\Type\MetaType
+        tags:
+            - { name: form.type, alias: seos }

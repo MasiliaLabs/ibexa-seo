@@ -1,0 +1,13 @@
+system:
+    default:
+        fielddefinition_settings_templates:
+            -
+                template: "@MasiliaIbexaSeo/fields/fielddefinition_settings.html.twig"
+
+        fielddefinition_edit_templates:
+            -
+                template: "@MasiliaIbexaSeo/fields/field_types.html.twig"
+
+        field_templates:
+            -
+                template: "@MasiliaIbexaSeo/fields/novaseometas.html.twig"
