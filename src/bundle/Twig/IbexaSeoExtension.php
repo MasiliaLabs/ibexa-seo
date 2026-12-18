@@ -24,6 +24,8 @@ use Ibexa\Core\MVC\Symfony\Locale\LocaleConverterInterface as LocaleConverter;
 use Masilia\Contracts\IbexaSeo\CustomFallbackInterface;
 use Masilia\Contracts\IbexaSeo\FieldType\Value as MetasFieldValue;
 use Masilia\Contracts\IbexaSeo\Meta;
+use Masilia\Contracts\IbexaSeo\Settings\SettingKey;
+use Masilia\Contracts\IbexaSeo\Settings\SettingsReader;
 use Masilia\Contracts\IbexaSeo\MetaResolver;
 use Twig\Extension\AbstractExtension;
 use Twig\Extension\GlobalsInterface;
@@ -64,6 +66,7 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
         MetaResolver $nameSchema,
         ConfigResolverInterface $configResolver,
         LocaleConverter $localeConverter,
+        private readonly SettingsReader $settings,
         private readonly bool $consentAvailable = false,
     ) {
         $this->metaNameSchema = $nameSchema;
@@ -214,10 +217,11 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
     {
         $identifier = $this->configResolver->getParameter('fieldtype_metas_identifier', 'masilia_ibexa_seo');
         $fieldtypeMetas = $this->configResolver->getParameter('fieldtype_metas', 'masilia_ibexa_seo');
-        $metas = $this->configResolver->getParameter('default_metas', 'masilia_ibexa_seo');
-        $links = $this->configResolver->getParameter('default_links', 'masilia_ibexa_seo');
-        $gatracker = $this->configResolver->getParameter('google_gatracker', 'masilia_ibexa_seo');
-        $anonymizeIp = $this->configResolver->getParameter('google_anonymizeIp', 'masilia_ibexa_seo');
+        // What the current site set in the database, the YAML configuration otherwise.
+        $metas = $this->settings->get(SettingKey::DEFAULT_METAS) ?? [];
+        $links = $this->settings->get(SettingKey::DEFAULT_LINKS) ?? [];
+        $gatracker = $this->settings->get(SettingKey::GOOGLE_GATRACKER);
+        $anonymizeIp = $this->settings->get(SettingKey::GOOGLE_ANONYMIZE_IP);
         $trackerId = \is_string($gatracker) && '' !== trim($gatracker) && '~' !== trim($gatracker) ? trim($gatracker) : null;
         $novaeZseo = [
             'fieldtype_metas_identifier' => $identifier,
@@ -225,7 +229,7 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
             'default_metas' => $metas,
             'default_links' => $links,
             'google_gatracker' => '~' !== $gatracker ? $gatracker : null,
-            'google_anonymizeIp' => '~' !== $anonymizeIp ? (bool) $anonymizeIp : true,
+            'google_anonymizeIp' => null !== $anonymizeIp ? (bool) $anonymizeIp : true,
             // What the template of the tracker needs: the id, whether it is a Google Analytics 4 id (the only kind that exists any more),
             // and whether masilia/ibexa-consent is there to hold the script back until the visitor accepts it.
             'analytics' => [

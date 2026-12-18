@@ -8,6 +8,7 @@ use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Core\MVC\Symfony\Locale\LocaleConverterInterface;
 use Masilia\Bundle\IbexaSeo\Twig\IbexaSeoExtension;
 use Masilia\Contracts\IbexaSeo\MetaResolver;
+use Masilia\IbexaSeo\Tests\Unit\Support\ArraySiteSettings;
 use Masilia\IbexaSeo\Tests\Unit\Support\ConfigResolverStub;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -69,7 +70,23 @@ final class AnalyticsTemplateTest extends TestCase
         yield 'lower case' => ['g-abc'];
     }
 
-    private function render(?string $trackerId, string $environment, bool $consent): string
+    public function testTheTrackerOfTheSiteWinsOverTheYamlOne(): void
+    {
+        $html = $this->render('G-YAML1', 'prod', false, ['google_gatracker' => 'G-SITE2']);
+
+        self::assertStringContainsString('G-SITE2', $html);
+        self::assertStringNotContainsString('G-YAML1', $html);
+    }
+
+    public function testASiteCanSetItsTrackerWhenTheYamlHasNone(): void
+    {
+        self::assertStringContainsString('HELD[ga4:G-SITE2]', $this->render(null, 'prod', true, ['google_gatracker' => 'G-SITE2']));
+    }
+
+    /**
+     * @param array<string, mixed> $site
+     */
+    private function render(?string $trackerId, string $environment, bool $consent, array $site = []): string
     {
         $config = new ConfigResolverStub([
             'fieldtype_metas_identifier' => 'metas',
@@ -84,6 +101,7 @@ final class AnalyticsTemplateTest extends TestCase
             $this->createMock(MetaResolver::class),
             $config,
             $this->createMock(LocaleConverterInterface::class),
+            ArraySiteSettings::resolver($config->all(), $site),
             $consent
         );
 

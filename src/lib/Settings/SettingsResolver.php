@@ -6,14 +6,16 @@ namespace Masilia\Lib\IbexaSeo\Settings;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Contracts\IbexaSeo\Settings\SettingKey;
+use Masilia\Contracts\IbexaSeo\Settings\SettingsReader;
 use Masilia\Contracts\IbexaSeo\Settings\SiteSettings;
+use Override;
 
 /**
  * The value of a SEO setting for the current request: what the site set in the database when it did, the YAML configuration
  * (`masilia_ibexa_seo`) otherwise. A value of the site replaces the YAML one as a whole (a robots of the site is not merged with the
  * robots of the YAML).
  */
-final readonly class SettingsResolver
+final readonly class SettingsResolver implements SettingsReader
 {
     public const string NAMESPACE = 'masilia_ibexa_seo';
 
@@ -21,6 +23,7 @@ final readonly class SettingsResolver
     {
     }
 
+    #[Override]
     public function get(string $key): mixed
     {
         SettingKey::assertKnown($key);

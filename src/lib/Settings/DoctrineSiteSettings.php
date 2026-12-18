@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Lib\IbexaSeo\Settings;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Exception\TableNotFoundException;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use JsonException;
@@ -37,7 +38,12 @@ final class DoctrineSiteSettings implements SiteSettings
             return $this->loaded[$site];
         }
 
-        $record = $this->entityManager->find(SiteSettingsRecord::class, $site);
+        // Before the migration has run the table does not exist: the site keeps its YAML configuration instead of failing on every page.
+        try {
+            $record = $this->entityManager->find(SiteSettingsRecord::class, $site);
+        } catch (TableNotFoundException) {
+            return $this->loaded[$site] = [];
+        }
         $values = [];
         if ($record instanceof SiteSettingsRecord) {
             try {

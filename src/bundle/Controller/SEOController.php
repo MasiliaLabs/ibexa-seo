@@ -14,19 +14,29 @@ namespace Masilia\Bundle\IbexaSeo\Controller;
 
 use DOMDocument;
 use Ibexa\Bundle\Core\Controller;
+use Masilia\Contracts\IbexaSeo\Settings\SettingKey;
+use Masilia\Contracts\IbexaSeo\Settings\SettingsReader;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class SEOController extends Controller
 {
+    public function __construct(private readonly SettingsReader $settings)
+    {
+    }
+
         #[\Symfony\Component\Routing\Attribute\Route(path: '/robots.txt', name: 'masilia_seo_robots', methods: ['GET'])]
     public function robotsAction(): Response
     {
         $response = new Response();
         $response->setSharedMaxAge(86400);
 
-        $robotsParameters = $this->getConfigResolver()->getParameter('robots', 'masilia_ibexa_seo');
+        // The robots of the current site when it has its own, the YAML one otherwise.
+        $robotsParameters = $this->settings->get(SettingKey::ROBOTS);
+        if (!\is_array($robotsParameters)) {
+            $robotsParameters = [];
+        }
         $backwardCompatibleRules = $this->getConfigResolver()->getParameter(
             'robots_disallow',
             'masilia_ibexa_seo'
@@ -49,11 +59,11 @@ class SEOController extends Controller
         if ('prod' !== $this->getParameter('kernel.environment')) {
             $addRule('/', false);
         } else {
-            if (\is_array($robotsParameters['allow'])) {
+            if (\is_array($robotsParameters['allow'] ?? null)) {
                 $addRule($robotsParameters['allow']);
             }
 
-            if (\is_array($robotsParameters['disallow'])) {
+            if (\is_array($robotsParameters['disallow'] ?? null)) {
                 $addRule($robotsParameters['disallow'], false);
             }
 
@@ -85,7 +95,7 @@ class SEOController extends Controller
             $robotsTxt .= PHP_EOL;
         }
 
-        if (\is_array($robotsParameters['sitemap'])) {
+        if (\is_array($robotsParameters['sitemap'] ?? null)) {
             foreach ($robotsParameters['sitemap'] as $sitemapRules) {
                 foreach ($sitemapRules as $key => $value) {
                     if ('route' === $key) {
@@ -113,7 +123,7 @@ class SEOController extends Controller
     )]
     public function googleVerifAction(string $key): Response
     {
-        $expected = $this->verificationKey('google_verification');
+        $expected = $this->verificationKey(SettingKey::GOOGLE_VERIFICATION);
         if (null === $expected || $expected !== $key) {
             throw new NotFoundHttpException('Google Verification Key not found');
         }
@@ -127,7 +137,7 @@ class SEOController extends Controller
     #[\Symfony\Component\Routing\Attribute\Route(path: '/BingSiteAuth.xml', name: 'masilia_seo_bing_verification', methods: ['GET'])]
     public function bingVerifAction(): Response
     {
-        $key = $this->verificationKey('bing_verification');
+        $key = $this->verificationKey(SettingKey::BING_VERIFICATION);
         if (null === $key) {
             throw new NotFoundHttpException('Bing Verification Key not found');
         }
@@ -154,11 +164,7 @@ class SEOController extends Controller
      */
     private function verificationKey(string $option): ?string
     {
-        $configResolver = $this->getConfigResolver();
-        if (!$configResolver->hasParameter($option, 'masilia_ibexa_seo')) {
-            return null;
-        }
-        $value = $configResolver->getParameter($option, 'masilia_ibexa_seo');
+        $value = $this->settings->get($option);
         if (!is_string($value) && !is_int($value)) {
             return null;
         }

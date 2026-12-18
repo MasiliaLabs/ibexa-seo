@@ -6,6 +6,7 @@ namespace Masilia\IbexaSeo\Tests\Unit\Controller;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Bundle\IbexaSeo\Controller\SEOController;
+use Masilia\IbexaSeo\Tests\Unit\Support\ArraySiteSettings;
 use Masilia\IbexaSeo\Tests\Unit\Support\ConfigResolverStub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Container;
@@ -101,6 +102,34 @@ final class SEOControllerTest extends TestCase
         self::assertStringContainsString('<user>a&amp;b</user>', (string) $response->getContent());
     }
 
+    public function testTheRobotsOfTheSiteReplacesTheYamlOnes(): void
+    {
+        $site = ['robots' => ['allow' => [], 'disallow' => ['/only-this-site'], 'rules' => [], 'sitemap' => [['url' => 'https://site.test/s.xml']]]];
+
+        $text = str_replace(PHP_EOL, "\n", (string) $this->controller('prod', ['robots' => self::ROBOTS, 'robots_disallow' => []], $site)->robotsAction()->getContent());
+
+        self::assertSame("User-agent: *\nDisallow: /only-this-site\n\nSitemap: https://site.test/s.xml\n", $text);
+        self::assertStringNotContainsString('GPTBot', $text);
+    }
+
+    public function testTheVerificationKeysOfTheSiteWinOverTheYamlOnes(): void
+    {
+        $yaml = ['google_verification' => 'yamlkey', 'bing_verification' => 'yamlbing'];
+        $controller = $this->controller('prod', $yaml, ['google_verification' => 'sitekey', 'bing_verification' => 'sitebing']);
+
+        self::assertSame('google-site-verification: googlesitekey.html', $controller->googleVerifAction('sitekey')->getContent());
+        self::assertStringContainsString('<user>sitebing</user>', (string) $controller->bingVerifAction()->getContent());
+        $this->expectException(NotFoundHttpException::class);
+        $controller->googleVerifAction('yamlkey');
+    }
+
+    public function testASiteWithoutAKeyFallsBackToTheYaml(): void
+    {
+        $controller = $this->controller('prod', ['google_verification' => 'yamlkey'], ['bing_verification' => 'sitebing']);
+
+        self::assertSame('google-site-verification: googleyamlkey.html', $controller->googleVerifAction('yamlkey')->getContent());
+    }
+
     /**
      * @param array<string, mixed> $robots
      */
@@ -112,7 +141,7 @@ final class SEOControllerTest extends TestCase
     /**
      * @param array<string, mixed> $parameters
      */
-    private function controller(string $environment, array $parameters): SEOController
+    private function controller(string $environment, array $parameters, array $site = []): SEOController
     {
         $router = $this->createMock(UrlGeneratorInterface::class);
         $router->method('generate')->willReturnCallback(static fn (string $route): string => 'https://example.org/'.('_novaseo_sitemap_index' === $route ? 'sitemap.xml' : $route));
@@ -122,7 +151,7 @@ final class SEOControllerTest extends TestCase
         $container->set('router', $router);
         $container->set('parameter_bag', new ParameterBag(['kernel.environment' => $environment]));
 
-        $controller = new SEOController();
+        $controller = new SEOController(ArraySiteSettings::resolver($parameters, $site));
         $controller->setContainer($container);
 
         return $controller;

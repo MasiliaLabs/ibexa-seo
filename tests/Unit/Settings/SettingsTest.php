@@ -69,6 +69,13 @@ final class SettingsTest extends TestCase
         self::assertNull($this->resolver($this->settings(), [])->get(SettingKey::GOOGLE_GATRACKER));
     }
 
+    public function testWithoutTheTableTheYamlApplies(): void
+    {
+        (new SchemaTool($this->em))->dropSchema([$this->em->getClassMetadata(SiteSettingsRecord::class)]);
+
+        self::assertSame('fromyaml', $this->resolver($this->settings(), [SettingKey::GOOGLE_VERIFICATION => 'fromyaml'])->get(SettingKey::GOOGLE_VERIFICATION));
+    }
+
     public function testResetForgetsAKeyOrEverythingAndTheRowGoesWhenEmpty(): void
     {
         $settings = $this->settings();

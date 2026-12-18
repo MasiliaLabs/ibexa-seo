@@ -10,6 +10,7 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Core\MVC\Symfony\Locale\LocaleConverterInterface;
 use Ibexa\Core\Repository\Values\Content\Location;
 use Masilia\Bundle\IbexaSeo\Twig\IbexaSeoExtension;
+use Masilia\IbexaSeo\Tests\Unit\Support\ArraySiteSettings;
 use Masilia\IbexaSeo\Tests\Unit\Support\ConfigResolverStub;
 use Masilia\Contracts\IbexaSeo\Meta;
 use Masilia\Lib\IbexaSeo\MetaNameSchema;
@@ -83,7 +84,7 @@ final class RootFallbackTest extends TestCase
 
         $config = new ConfigResolverStub(['content.tree_root.location_id' => 2, 'fieldtype_metas_identifier' => 'metas']);
 
-        return new class($repository, $this->createMock(MetaNameSchema::class), $config, $this->createMock(LocaleConverterInterface::class)) extends IbexaSeoExtension {
+        return new class($repository, $this->createMock(MetaNameSchema::class), $config, $this->createMock(LocaleConverterInterface::class), ArraySiteSettings::resolver([])) extends IbexaSeoExtension {
             /**
              * @param array<string, Meta> $metas
              */

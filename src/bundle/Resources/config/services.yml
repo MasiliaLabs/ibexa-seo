@@ -142,3 +142,4 @@ services:
             $currentSite: '@?Masilia\Contracts\IbexaSites\CurrentSite'
     Masilia\Contracts\IbexaSeo\Settings\SiteSettings: '@Masilia\Lib\IbexaSeo\Settings\DoctrineSiteSettings'
     Masilia\Lib\IbexaSeo\Settings\SettingsResolver: ~
+    Masilia\Contracts\IbexaSeo\Settings\SettingsReader: '@Masilia\Lib\IbexaSeo\Settings\SettingsResolver'

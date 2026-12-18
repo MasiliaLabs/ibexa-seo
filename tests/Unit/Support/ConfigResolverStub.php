@@ -18,6 +18,14 @@ final class ConfigResolverStub implements ConfigResolverInterface
     {
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    public function all(): array
+    {
+        return $this->parameters;
+    }
+
     public function hasParameter(string $paramName, ?string $namespace = null, ?string $scope = null): bool
     {
         return \array_key_exists($paramName, $this->parameters);
