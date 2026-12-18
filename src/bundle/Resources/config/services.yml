@@ -134,3 +134,11 @@ services:
     Masilia\Contracts\IbexaSeo\Install\FieldInstaller: '@Masilia\Lib\IbexaSeo\Installer\Field'
     Masilia\Contracts\IbexaSeo\Install\ContentTypeFinder: '@Masilia\Lib\IbexaSeo\Converter\ContentTypesHelper'
     Masilia\Contracts\IbexaSeo\Redirect\RedirectImporter: '@Masilia\Lib\IbexaSeo\Helper\ImportUrlsHelper'
+
+    # The SEO settings per site: the database first, the YAML as the fallback.
+    Masilia\Lib\IbexaSeo\Settings\SettingsValidator: ~
+    Masilia\Lib\IbexaSeo\Settings\DoctrineSiteSettings:
+        arguments:
+            $currentSite: '@?Masilia\Contracts\IbexaSites\CurrentSite'
+    Masilia\Contracts\IbexaSeo\Settings\SiteSettings: '@Masilia\Lib\IbexaSeo\Settings\DoctrineSiteSettings'
+    Masilia\Lib\IbexaSeo\Settings\SettingsResolver: ~
