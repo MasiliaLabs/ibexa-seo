@@ -12,6 +12,8 @@
 
 namespace Masilia\Lib\IbexaSeo;
 
+use Masilia\Contracts\IbexaSeo\Meta;
+use Masilia\Contracts\IbexaSeo\MetaResolver;
 use Ibexa\Contracts\Core\FieldType\FieldType;
 use Ibexa\Contracts\Core\Persistence\Content\Language\Handler as ContentLanguageHandler;
 use Ibexa\Contracts\Core\Persistence\Content\Type as SPIContentType;
@@ -42,7 +44,7 @@ use Ibexa\FieldTypeRichText\FieldType\RichText\Value as RichTextValue;
 use Override;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
-class MetaNameSchema extends NameSchemaService
+class MetaNameSchema extends NameSchemaService implements MetaResolver
 {
     protected RichTextConverterInterface $richTextConverter;
 
@@ -96,6 +98,7 @@ class MetaNameSchema extends NameSchemaService
     }
 
     // @param ContentType|null $contentType: @deprecated argument.
+    #[Override]
     public function resolveMeta(Meta $meta, Content $content, ?ContentType $contentType = null): bool
     {
         $languages = $this->configurationResolver->getParameter('languages');

@@ -24,7 +24,7 @@ use Ibexa\Core\Helper\FieldHelper;
 use Ibexa\Contracts\Core\Variation\Values\ImageVariation;
 use Masilia\Bundle\IbexaSeo\Controller\SitemapController;
 use Masilia\IbexaSeo\Tests\Unit\Support\ConfigResolverStub;
-use Masilia\Lib\IbexaSeo\Sitemap\QueryFactory;
+use Masilia\Contracts\IbexaSeo\Sitemap\SitemapQueryFactory;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -82,7 +82,7 @@ final class SitemapControllerTest extends TestCase
             static fn (string $route, array $parameters): string => $urls[$parameters['locationId']]
         );
 
-        $queryFactory = $this->createMock(QueryFactory::class);
+        $queryFactory = $this->createMock(SitemapQueryFactory::class);
         $queryFactory->method('__invoke')->willReturn(new LocationQuery());
 
         $variation = new ImageVariation(['uri' => '/var/site/storage/images/a.jpg']);

@@ -22,9 +22,9 @@ use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\Base\Exceptions\InvalidArgumentType;
 use Ibexa\Core\MVC\Symfony\Locale\LocaleConverterInterface as LocaleConverter;
 use Masilia\Contracts\IbexaSeo\CustomFallbackInterface;
-use Masilia\Lib\IbexaSeo\FieldType\Metas\Value as MetasFieldValue;
-use Masilia\Lib\IbexaSeo\Meta;
-use Masilia\Lib\IbexaSeo\MetaNameSchema;
+use Masilia\Contracts\IbexaSeo\FieldType\Value as MetasFieldValue;
+use Masilia\Contracts\IbexaSeo\Meta;
+use Masilia\Contracts\IbexaSeo\MetaResolver;
 use Twig\Extension\AbstractExtension;
 use Twig\Extension\GlobalsInterface;
 use Twig\TwigFilter;
@@ -37,7 +37,7 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
     /**
      * The Ibexa Platform object name pattern service (extended).
      */
-    protected MetaNameSchema $metaNameSchema;
+    protected MetaResolver $metaNameSchema;
 
     /**
      * ConfigResolver useful to get the config aware of siteaccess.
@@ -61,7 +61,7 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
 
     public function __construct(
         Repository $repository,
-        MetaNameSchema $nameSchema,
+        MetaResolver $nameSchema,
         ConfigResolverInterface $configResolver,
         LocaleConverter $localeConverter
     ) {

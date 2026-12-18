@@ -10,7 +10,7 @@
  * @license   https://github.com/Novactive/NovaeZSEOBundle/blob/master/LICENSE MIT Licence
  */
 
-namespace Masilia\Bundle\IbexaSeo\Entity;
+namespace Masilia\Lib\IbexaSeo\Entity;
 
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;

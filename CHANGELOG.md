@@ -34,5 +34,11 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 - `masilia:seo:check [--fix]`: missing tables, rows of metas whose field is gone (`--fix` deletes them), patterns that name no field of the content type, content types still on the old field type.
 - Tests (PHPUnit, 37): `robots.txt` and the verification files, the sitemap (escaping, order of the elements, images), the query of the sitemap, the root fallback, patterns, storage on SQLite, the check, the configuration alias.
 
+### Changed (code layout)
+- **Contracts** for what the bundle takes from the library: `MetaResolver`, `FieldType\MetadataFormMapper`, `Sitemap\SitemapQueryFactory`, `Install\FieldInstaller` and `ContentTypeFinder`, `Redirect\RedirectImporter`, `Check\Checker`. `Meta` and the field value moved to `Masilia\Contracts\IbexaSeo\Meta` and `Masilia\Contracts\IbexaSeo\FieldType\Value` (breaking for code that imports them from `Masilia\Lib\IbexaSeo`).
+- The form mapper of the field type is in the bundle (`Masilia\Bundle\IbexaSeo\FieldType\FormMapper`), the entity of the import history in `Masilia\Lib\IbexaSeo\Entity` (mapped by directory; the table does not change).
+- The extension of the bundle extends `Symfony\Component\DependencyInjection\Extension\Extension` (the one of HttpKernel is internal); the import of redirections uses `IOServiceInterface`.
+- `CustomFallbackPass` reads every configuration file, not only the first one: a `custom_fallback_service` set in a later file (or next to a `nova_ezseo:` file) was ignored.
+
 ### Known
-- `phpstan-baseline.neon` holds 82 errors of the upstream code (level 5, mostly `empty()` / loose comparisons, internal Ibexa classes and the layer rule on the old code); it is reduced as the code is fixed.
+- PHPStan (level 5) reports nothing, without a baseline. Two exceptions are written down in `phpstan.neon.dist`, with the reason: `MetaNameSchema` builds on internal classes of the Ibexa name schema, and the field type converter builds `FieldSettings`.

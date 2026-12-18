@@ -20,7 +20,7 @@ use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader;
-use Symfony\Component\HttpKernel\DependencyInjection\Extension;
+use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\Yaml\Yaml;
 
 class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInterface
@@ -40,6 +40,20 @@ class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInte
 
         $container->prependExtensionConfig('assetic', ['bundles' => ['MasiliaIbexaSeoBundle']]);
 
+        // The entity of the history of the imports is in lib/: the mapping is by directory, not by bundle.
+        $container->prependExtensionConfig('ibexa', [
+            'orm' => [
+                'entity_mappings' => [
+                    'MasiliaIbexaSeo' => [
+                        'is_bundle' => false,
+                        'type' => 'attribute',
+                        'dir' => \dirname(__DIR__, 2).'/lib/Entity',
+                        'prefix' => 'Masilia\\Lib\\IbexaSeo\\Entity',
+                    ],
+                ],
+            ],
+        ]);
+
         $container->prependExtensionConfig('doctrine_migrations', [
             'migrations_paths' => [
                 'Masilia\\Bundle\\IbexaSeo\\Migrations' => __DIR__.'/../Migrations',
@@ -50,7 +64,6 @@ class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInte
             'wildcard_routing.yml' => 'ibexa',
             'ez_field_templates.yml' => 'ibexa',
             'variations.yml' => 'ibexa',
-            'ibexa.yaml' => 'ibexa',
             'admin_ui/ez_field_templates.yml' => 'ibexa',
         ];
 

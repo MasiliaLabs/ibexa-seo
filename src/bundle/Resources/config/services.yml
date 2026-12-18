@@ -43,7 +43,7 @@ services:
             - { name: ibexa.field_type.storage.legacy.converter, alias: novaseometas, lazy: true, callback: '::create' }
             - { name: ibexa.field_type.storage.legacy.converter, alias: masilia_seo_metas, lazy: true, callback: '::create' }
 
-    Masilia\Lib\IbexaSeo\FieldType\Metas\FormMapper:
+    Masilia\Bundle\IbexaSeo\FieldType\FormMapper:
         tags:
             - { name: ibexa.admin_ui.field_type.form.mapper.definition, fieldType: novaseometas }
             - { name: ibexa.admin_ui.field_type.form.mapper.definition, fieldType: masilia_seo_metas }
@@ -124,3 +124,11 @@ services:
         class: Masilia\Bundle\IbexaSeo\Form\Type\MetaType
         tags:
             - { name: form.type, alias: seos }
+
+    # The contracts that the bundle depends on, and what implements them.
+    Masilia\Contracts\IbexaSeo\MetaResolver: '@Masilia\Lib\IbexaSeo\MetaNameSchema'
+    Masilia\Contracts\IbexaSeo\FieldType\MetadataFormMapper: '@Masilia\Lib\IbexaSeo\FieldType\MetaFieldConverter\SeoMetadataFieldTypeRegistry'
+    Masilia\Contracts\IbexaSeo\Sitemap\SitemapQueryFactory: '@Masilia\Lib\IbexaSeo\Sitemap\QueryFactory'
+    Masilia\Contracts\IbexaSeo\Install\FieldInstaller: '@Masilia\Lib\IbexaSeo\Installer\Field'
+    Masilia\Contracts\IbexaSeo\Install\ContentTypeFinder: '@Masilia\Lib\IbexaSeo\Converter\ContentTypesHelper'
+    Masilia\Contracts\IbexaSeo\Redirect\RedirectImporter: '@Masilia\Lib\IbexaSeo\Helper\ImportUrlsHelper'

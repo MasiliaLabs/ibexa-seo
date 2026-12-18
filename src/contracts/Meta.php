@@ -10,7 +10,7 @@
  * @license   https://github.com/Novactive/NovaeZSEOBundle/blob/master/LICENSE MIT Licence
  */
 
-namespace Masilia\Lib\IbexaSeo;
+namespace Masilia\Contracts\IbexaSeo;
 
 use Ibexa\Contracts\Core\Repository\Exceptions\PropertyNotFoundException;
 

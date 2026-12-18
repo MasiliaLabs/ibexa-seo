@@ -19,8 +19,9 @@ use Ibexa\Core\Base\Exceptions\InvalidArgumentType;
 use Ibexa\Core\FieldType\FieldType;
 use Ibexa\Core\FieldType\ValidationError;
 use Ibexa\Core\FieldType\Value as CoreValue;
+use Masilia\Contracts\IbexaSeo\FieldType\Value;
 use Masilia\Lib\IbexaSeo\FieldType\MetaFieldConverter\SeoMetadataFieldTypeRegistry;
-use Masilia\Lib\IbexaSeo\Meta;
+use Masilia\Contracts\IbexaSeo\Meta;
 use Override;
 
 class Type extends FieldType

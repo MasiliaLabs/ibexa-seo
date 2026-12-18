@@ -12,7 +12,7 @@
 
 namespace Masilia\Lib\IbexaSeo\FieldType\MetaFieldConverter;
 
-use Masilia\Lib\IbexaSeo\Meta;
+use Masilia\Contracts\IbexaSeo\Meta;
 use Override;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormBuilderInterface;

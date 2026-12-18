@@ -2,6 +2,7 @@
 
 namespace Masilia\Lib\IbexaSeo\Installer;
 
+use Masilia\Contracts\IbexaSeo\Install\FieldInstaller;
 use DateTime;
 use Exception;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
@@ -9,7 +10,7 @@ use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 
-class Field
+class Field implements FieldInstaller
 {
     /**
      * @var string

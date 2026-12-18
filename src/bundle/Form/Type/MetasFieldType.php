@@ -12,7 +12,7 @@
 
 namespace Masilia\Bundle\IbexaSeo\Form\Type;
 
-use Masilia\Lib\IbexaSeo\FieldType\Metas\Value;
+use Masilia\Contracts\IbexaSeo\FieldType\Value;
 use Override;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;

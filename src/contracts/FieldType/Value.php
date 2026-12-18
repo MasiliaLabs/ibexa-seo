@@ -10,10 +10,10 @@
  * @license   https://github.com/Novactive/NovaeZSEOBundle/blob/master/LICENSE MIT Licence
  */
 
-namespace Masilia\Lib\IbexaSeo\FieldType\Metas;
+namespace Masilia\Contracts\IbexaSeo\FieldType;
 
 use Ibexa\Core\FieldType\Value as BaseValue;
-use Masilia\Lib\IbexaSeo\Meta;
+use Masilia\Contracts\IbexaSeo\Meta;
 use Stringable;
 
 class Value extends BaseValue implements Stringable

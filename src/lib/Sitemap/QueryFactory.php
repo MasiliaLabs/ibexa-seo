@@ -11,8 +11,9 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Query\CriterionInterface;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\SortClause;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Masilia\Contracts\IbexaSeo\Sitemap\SitemapQueryFactory;
 
-class QueryFactory
+class QueryFactory implements SitemapQueryFactory
 {
     public function __construct(
         protected ConfigResolverInterface $configResolver,
@@ -41,6 +42,7 @@ class QueryFactory
         );
     }
 
+    #[\Override]
     public function __invoke(): Query
     {
         $query = new Query();

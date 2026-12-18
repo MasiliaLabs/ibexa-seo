@@ -13,8 +13,8 @@
 namespace Masilia\Bundle\IbexaSeo\Form\Type;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
-use Masilia\Lib\IbexaSeo\FieldType\MetaFieldConverter\SeoMetadataFieldTypeRegistry;
-use Masilia\Lib\IbexaSeo\Meta;
+use Masilia\Contracts\IbexaSeo\FieldType\MetadataFormMapper;
+use Masilia\Contracts\IbexaSeo\Meta;
 use Override;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -33,7 +33,7 @@ class MetaType extends AbstractType
      */
     public function __construct(
         protected ConfigResolverInterface $configResolver,
-        protected SeoMetadataFieldTypeRegistry $metadataFieldTypeRegistry
+        protected MetadataFormMapper $metadataFieldTypeRegistry
     ) {
     }
 

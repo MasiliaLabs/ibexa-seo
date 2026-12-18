@@ -11,7 +11,7 @@ use Ibexa\Core\MVC\Symfony\Locale\LocaleConverterInterface;
 use Ibexa\Core\Repository\Values\Content\Location;
 use Masilia\Bundle\IbexaSeo\Twig\IbexaSeoExtension;
 use Masilia\IbexaSeo\Tests\Unit\Support\ConfigResolverStub;
-use Masilia\Lib\IbexaSeo\Meta;
+use Masilia\Contracts\IbexaSeo\Meta;
 use Masilia\Lib\IbexaSeo\MetaNameSchema;
 use PHPUnit\Framework\TestCase;
 

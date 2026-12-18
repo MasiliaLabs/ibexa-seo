@@ -13,10 +13,11 @@
 namespace Masilia\Lib\IbexaSeo\FieldType\MetaFieldConverter;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Masilia\Contracts\IbexaSeo\FieldType\MetadataFormMapper;
 use Masilia\Contracts\IbexaSeo\FieldType\SeoMetadataFieldTypeInterface;
 use Symfony\Component\Form\FormBuilderInterface;
 
-class SeoMetadataFieldTypeRegistry
+class SeoMetadataFieldTypeRegistry implements MetadataFormMapper
 {
     /** @var SeoMetadataFieldTypeInterface[] */
     protected $metaFieldTypes;
@@ -69,7 +70,8 @@ class SeoMetadataFieldTypeRegistry
         return $metas;
     }
 
-    public function mapForm(FormBuilderInterface &$builder, array $params, string $fieldType)
+    #[\Override]
+    public function mapForm(FormBuilderInterface &$builder, array $params, string $fieldType): void
     {
         foreach ($this->metaFieldTypes as $metaFieldType) {
             if (!$metaFieldType->support($fieldType)) {

@@ -1,35 +1,40 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Masilia\Lib\IbexaSeo\Converter;
 
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
+use Masilia\Contracts\IbexaSeo\Install\ContentTypeFinder;
+use Override;
 
-class ContentTypesHelper
+final readonly class ContentTypesHelper implements ContentTypeFinder
 {
-    public function __construct(private readonly ContentTypeService $contentTypeService)
+    public function __construct(private ContentTypeService $contentTypeService)
     {
     }
 
-    public function getContentTypesByIdentifier($identifier): array
+    #[Override]
+    public function getContentTypesByIdentifier(string|array $identifier): array
     {
-        $contentTypeArray = str_contains((string) $identifier, ',') ? explode(',', (string) $identifier) : [$identifier];
+        $identifiers = \is_array($identifier) ? $identifier : explode(',', $identifier);
 
-        $contentTypesCollection = [];
-        foreach ($contentTypeArray as $contentTypeIdentifier) {
-            if (null !== $contentTypeIdentifier && '' !== $contentTypeIdentifier && false !== $contentTypeIdentifier) {
-                $contentTypesCollection[] = $this->contentTypeService->loadContentTypeByIdentifier(
-                    $contentTypeIdentifier
-                );
+        $contentTypes = [];
+        foreach ($identifiers as $contentTypeIdentifier) {
+            $contentTypeIdentifier = trim($contentTypeIdentifier);
+            if ('' !== $contentTypeIdentifier) {
+                $contentTypes[] = $this->contentTypeService->loadContentTypeByIdentifier($contentTypeIdentifier);
             }
         }
 
-        return $contentTypesCollection;
+        return $contentTypes;
     }
 
+    #[Override]
     public function getContentTypesByGroup(string $identifier): array
     {
         $contentTypeGroup = $this->contentTypeService->loadContentTypeGroupByIdentifier($identifier);
 
-        return $this->contentTypeService->loadContentTypes($contentTypeGroup);
+        return array_values([...$this->contentTypeService->loadContentTypes($contentTypeGroup)]);
     }
 }

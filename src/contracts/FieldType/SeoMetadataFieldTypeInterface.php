@@ -12,7 +12,7 @@
 
 namespace Masilia\Contracts\IbexaSeo\FieldType;
 
-use Masilia\Lib\IbexaSeo\Meta;
+use Masilia\Contracts\IbexaSeo\Meta;
 use Symfony\Component\Form\FormBuilderInterface;
 
 interface SeoMetadataFieldTypeInterface

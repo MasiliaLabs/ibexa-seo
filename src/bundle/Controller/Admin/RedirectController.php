@@ -12,13 +12,11 @@
 
 namespace Masilia\Bundle\IbexaSeo\Controller\Admin;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Ibexa\Contracts\AdminUi\Controller\Controller;
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Ibexa\Core\Event\URLWildcardService;
-use Masilia\Lib\IbexaSeo\Helper\ImportUrlsHelper;
-use Masilia\Bundle\IbexaSeo\Entity\RedirectImportHistory;
+use Masilia\Contracts\IbexaSeo\Redirect\RedirectImporter;
 use Masilia\Bundle\IbexaSeo\Form\Type\DeleteUrlType;
 use Masilia\Bundle\IbexaSeo\Form\Type\ImportUrlsType;
 use Masilia\Bundle\IbexaSeo\Form\Type\RedirectType;
@@ -43,8 +41,7 @@ class RedirectController extends Controller
         protected TranslatorInterface $translator,
         protected LoggerInterface $logger,
         protected PermissionResolver $permissionResolver,
-        protected ImportUrlsHelper $importUrlsHelper,
-        protected EntityManagerInterface $entityManager,
+        protected RedirectImporter $importUrlsHelper,
     ) {
     }
 
@@ -254,21 +251,18 @@ class RedirectController extends Controller
         if (!$this->permissionResolver->hasAccess('novaseobundle.redirects', 'import')) {
             throw new AccessDeniedException('Limited access !!!');
         }
-        $log = $this->entityManager->getRepository(RedirectImportHistory::class)->find($id);
-        if ($log instanceof RedirectImportHistory) {
-            $fileContent = $this->importUrlsHelper->downloadFile($log);
-            if (null !== $fileContent && '' !== $fileContent) {
-                $response = new Response($fileContent);
-                $disposition = $response->headers->makeDisposition(
-                    ResponseHeaderBag::DISPOSITION_INLINE,
-                    $log->getNameFile()
-                );
-                $response->headers->set('Content-Disposition', $disposition);
-                $response->headers->set('Cache-Control', 'private');
-                $response->headers->set('Content-type', 'application/octet-stream');
+        $file = $this->importUrlsHelper->downloadFile($id);
+        if (null !== $file && '' !== $file['content']) {
+            $response = new Response($file['content']);
+            $disposition = $response->headers->makeDisposition(
+                ResponseHeaderBag::DISPOSITION_INLINE,
+                $file['name']
+            );
+            $response->headers->set('Content-Disposition', $disposition);
+            $response->headers->set('Cache-Control', 'private');
+            $response->headers->set('Content-type', 'application/octet-stream');
 
-                return $response;
-            }
+            return $response;
         }
 
         return $this->redirectToRoute('novactive_platform_admin_ui.history-import-redirect-url');

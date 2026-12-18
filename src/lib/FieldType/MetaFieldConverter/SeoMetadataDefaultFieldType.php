@@ -13,7 +13,7 @@
 namespace Masilia\Lib\IbexaSeo\FieldType\MetaFieldConverter;
 
 use Masilia\Contracts\IbexaSeo\FieldType\SeoMetadataFieldTypeInterface;
-use Masilia\Lib\IbexaSeo\Meta;
+use Masilia\Contracts\IbexaSeo\Meta;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 

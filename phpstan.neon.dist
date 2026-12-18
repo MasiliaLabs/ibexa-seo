@@ -1,11 +1,25 @@
 includes:
     - vendor/masilia/ibexa-dev-tools/config/phpstan.neon
     - vendor/masilia/ibexa-dev-tools/config/layers.neon
-    - phpstan-baseline.neon
 
 parameters:
     paths:
         - src
-    # Level raised step by step: the code comes from a fork that was never analysed.
     level: 5
-    reportUnmatchedIgnoredErrors: false
+    reportUnmatchedIgnoredErrors: true
+    ignoreErrors:
+        # The metas are resolved with the name schema of Ibexa (the `<title|name>` patterns): MetaNameSchema extends the service that
+        # resolves them for the names of the contents, and builds the pieces that it needs. Ibexa gives no public service for it: this is
+        # the one place that depends on these classes, and it is covered by Ibexa's own tests of the name schema.
+        -
+            identifiers:
+                - class.extendsInternalClass
+                - method.internalClass
+                - new.internalClass
+                - parameter.internalClass
+                - property.internalClass
+            path: src/lib/MetaNameSchema.php
+        # A field type converter builds the settings of the field definition with this class, as every converter of Ibexa does.
+        -
+            identifier: new.internalClass
+            path: src/lib/FieldType/Metas/Converter.php

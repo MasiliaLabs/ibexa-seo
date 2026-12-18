@@ -21,7 +21,7 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchResult;
 use Ibexa\Contracts\Core\Variation\VariationHandler;
 use Ibexa\Core\Helper\FieldHelper;
 use Ibexa\Core\MVC\Symfony\Routing\UrlAliasRouter;
-use Masilia\Lib\IbexaSeo\Sitemap\QueryFactory;
+use Masilia\Contracts\IbexaSeo\Sitemap\SitemapQueryFactory;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -46,7 +46,7 @@ class SitemapController extends Controller
         name: '_novaseo_sitemap_index',
         methods: ['GET']
     )]
-    public function indexAction(QueryFactory $queryFactory): Response
+    public function indexAction(SitemapQueryFactory $queryFactory): Response
     {
         $searchService = $this->getRepository()->getSearchService();
         $query = $queryFactory();
@@ -88,7 +88,7 @@ class SitemapController extends Controller
         defaults: ['page' => 1],
         methods: ['GET']
     )]
-    public function pageAction(QueryFactory $queryFactory, int $page = 1): Response
+    public function pageAction(SitemapQueryFactory $queryFactory, int $page = 1): Response
     {
         $sitemap = new DOMDocument('1.0', 'UTF-8');
         $root = $sitemap->createElement('urlset');

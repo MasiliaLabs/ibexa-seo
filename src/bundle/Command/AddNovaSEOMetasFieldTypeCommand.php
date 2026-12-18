@@ -16,8 +16,8 @@ use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\UserService;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
-use Masilia\Lib\IbexaSeo\Converter\ContentTypesHelper;
-use Masilia\Lib\IbexaSeo\Installer\Field as FieldInstaller;
+use Masilia\Contracts\IbexaSeo\Install\ContentTypeFinder;
+use Masilia\Contracts\IbexaSeo\Install\FieldInstaller;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -33,7 +33,7 @@ class AddNovaSEOMetasFieldTypeCommand extends Command
         private readonly Repository $repository,
         private readonly UserService $userService,
         private readonly FieldInstaller $fieldInstaller,
-        private readonly ContentTypesHelper $contentTypesHelper
+        private readonly ContentTypeFinder $contentTypesHelper
     ) {
         parent::__construct();
     }

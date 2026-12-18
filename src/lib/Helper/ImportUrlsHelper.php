@@ -16,17 +16,18 @@ use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Ibexa\Contracts\Core\Repository\URLWildcardService;
-use Ibexa\Core\IO\IOService;
-use Masilia\Bundle\IbexaSeo\Entity\RedirectImportHistory;
+use Ibexa\Core\IO\IOServiceInterface;
+use Masilia\Contracts\IbexaSeo\Redirect\RedirectImporter;
+use Masilia\Lib\IbexaSeo\Entity\RedirectImportHistory;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-class ImportUrlsHelper
+class ImportUrlsHelper implements RedirectImporter
 {
     public function __construct(
-        private readonly IOService $ioService,
+        private readonly IOServiceInterface $ioService,
         private readonly URLWildcardService $urlWildCardService,
         private readonly EntityManagerInterface $entityManager,
         private readonly TranslatorInterface $translator,
@@ -181,12 +182,17 @@ class ImportUrlsHelper
         }
     }
 
-    public function downloadFile(RedirectImportHistory $log): ?string
+    public function downloadFile(int $logId): ?array
     {
+        $log = $this->entityManager->getRepository(RedirectImportHistory::class)->find($logId);
+        if (!$log instanceof RedirectImportHistory) {
+            return null;
+        }
+
         try {
             $file = $this->ioService->loadBinaryFile($log->getPath());
 
-            return $this->ioService->getFileContents($file);
+            return ['name' => $log->getNameFile(), 'content' => $this->ioService->getFileContents($file)];
         } catch (Exception $e) {
             $this->logger->log(LogLevel::ERROR, $e->getMessage());
         }
