@@ -1,0 +1,9 @@
+# What the assistant of masilia/ibexa-ai can do with the SEO set-up. Loaded only when that package is installed; the bundle of ibexa-ai
+# tags every Capability it autoconfigures.
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Masilia\Lib\IbexaSeo\Capability\:
+        resource: '../../../lib/Capability/'

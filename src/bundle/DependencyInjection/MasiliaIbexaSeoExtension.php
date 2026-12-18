@@ -15,6 +15,7 @@ namespace Masilia\Bundle\IbexaSeo\DependencyInjection;
 use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware\ConfigurationProcessor;
 use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware\ContextualizerInterface;
 use Override;
+use Masilia\Contracts\IbexaAi\Os\Capability;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -91,6 +92,10 @@ class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInte
         $loader->load('services_nonautowired.yml');
         $loader->load('default_settings.yml');
         $loader->load('admin_ui/services.yml');
+        // The capabilities of the assistant only when masilia/ibexa-ai is there to run them.
+        if (interface_exists(Capability::class)) {
+            $loader->load('capabilities.yaml');
+        }
 
         $processor = new ConfigurationProcessor($container, 'masilia_ibexa_seo');
         $processor->mapSetting('fieldtype_metas_identifier', $config);
