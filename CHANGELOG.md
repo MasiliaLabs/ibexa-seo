@@ -38,6 +38,9 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 - Assistant capabilities (loaded only with `masilia/ibexa-ai`): `seo.check` and `seo.redirect.list`, read only.
 - Skill `skills/masilia-ibexa-seo/SKILL.md`.
 
+### Added (per-site settings, in progress)
+- Table `masilia_seo_site_settings` (migration `Version20261219000000`, entity `SiteSettingsRecord`) for the SEO settings of each site of `masilia/ibexa-sites`; `masilia:seo:check` reports it when missing. Contract `Settings\SiteSettings` and the list of keys `Settings\SettingKey`. Nothing reads the table yet.
+
 ### Changed (tracking)
 - The Google Analytics tag is Google Analytics 4 only (`G-XXXXXXXXXX`); the Universal Analytics script is gone. With `masilia/ibexa-consent` installed, the tag goes through `masilia_consent_script('ga4')` and waits for the visitor's acceptance. An id that is not a GA4 id is never printed (an HTML comment says why). `masilia_seo.analytics` (`id`, `valid`, `consent`) is available to the templates.
 

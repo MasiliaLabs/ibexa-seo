@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Lib\IbexaSeo\Check;
 
 use Doctrine\DBAL\Connection;
+use Masilia\Lib\IbexaSeo\Entity\SiteSettingsRecord;
 
 /**
  * What can be wrong with the stored metas: a missing table, rows of fields that do not exist any more.
@@ -25,7 +26,7 @@ final readonly class StorageChecker
     {
         $schemaManager = $this->connection->createSchemaManager();
         $missing = [];
-        foreach ([self::META_TABLE, 'novaseo_redirect_import_history'] as $table) {
+        foreach ([self::META_TABLE, 'novaseo_redirect_import_history', SiteSettingsRecord::TABLE] as $table) {
             if (!$schemaManager->tablesExist([$table])) {
                 $missing[] = $table;
             }

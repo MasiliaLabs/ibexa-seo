@@ -20,7 +20,7 @@ final class StorageCheckerTest extends TestCase
 
     public function testMissingTables(): void
     {
-        self::assertSame(['novaseo_meta', 'novaseo_redirect_import_history'], (new StorageChecker($this->connection))->missingTables());
+        self::assertSame(['novaseo_meta', 'novaseo_redirect_import_history', 'masilia_seo_site_settings'], (new StorageChecker($this->connection))->missingTables());
 
         $this->createTables();
         self::assertSame([], (new StorageChecker($this->connection))->missingTables());
@@ -45,6 +45,7 @@ final class StorageCheckerTest extends TestCase
     {
         $this->connection->executeStatement('CREATE TABLE novaseo_meta (objectattribute_id INTEGER, meta_name TEXT, meta_content TEXT, objectattribute_version INTEGER)');
         $this->connection->executeStatement('CREATE TABLE novaseo_redirect_import_history (id INTEGER PRIMARY KEY, name_file TEXT, date TEXT, path TEXT)');
+        $this->connection->executeStatement('CREATE TABLE masilia_seo_site_settings (site TEXT PRIMARY KEY, settings TEXT, updated_at TEXT)');
         $this->connection->executeStatement('CREATE TABLE ibexa_content_field (id INTEGER, version INTEGER)');
     }
 }
