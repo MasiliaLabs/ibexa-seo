@@ -1,0 +1,12 @@
+# What the assistant can do with the SEO settings of a site. Loaded only with masilia/ibexa-ai AND masilia/ibexa-sites (the sites and the
+# limitation "Site" of the roles).
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Masilia\Lib\IbexaSeo\Access\SiteScope: ~
+
+    Masilia\Lib\IbexaSeo\Capability\Site\:
+        resource: '../../../lib/Capability/Site/'
+        exclude: '../../../lib/Capability/Site/SeoSiteCapability.php'

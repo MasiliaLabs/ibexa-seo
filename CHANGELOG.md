@@ -35,7 +35,7 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 - Tests (PHPUnit, 37): `robots.txt` and the verification files, the sitemap (escaping, order of the elements, images), the query of the sitemap, the root fallback, patterns, storage on SQLite, the check, the configuration alias.
 
 ### Added
-- Assistant capabilities (loaded only with `masilia/ibexa-ai`): `seo.check` and `seo.redirect.list`, read only.
+- Assistant capabilities (loaded only with `masilia/ibexa-ai`): `seo.check` and `seo.redirect.list`, read only; and, with `masilia/ibexa-sites` too, `seo.settings.get`, `seo.settings.set` (write, with an approval preview) and `seo.settings.reset` (destructive) on the per-site settings. They need `masilia_seo/view` or `/manage` on the site: a site the roles do not allow is answered like one that does not exist.
 - Skill `skills/masilia-ibexa-seo/SKILL.md`.
 
 ### Added (per-site settings, in progress)

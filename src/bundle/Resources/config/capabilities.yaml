@@ -7,3 +7,4 @@ services:
 
     Masilia\Lib\IbexaSeo\Capability\:
         resource: '../../../lib/Capability/'
+        exclude: '../../../lib/Capability/Site/'

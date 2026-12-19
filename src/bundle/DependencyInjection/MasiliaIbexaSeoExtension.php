@@ -100,6 +100,9 @@ class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInte
         // The capabilities of the assistant only when masilia/ibexa-ai is there to run them.
         if (interface_exists(Capability::class)) {
             $loader->load('capabilities.yaml');
+            if (class_exists(SiteResource::class)) {
+                $loader->load('capabilities_sites.yaml');
+            }
         }
 
         $processor = new ConfigurationProcessor($container, 'masilia_ibexa_seo');

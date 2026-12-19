@@ -40,7 +40,14 @@ final class ArraySiteSettings implements SiteSettings
 
     public function save(string $site, array $values): void
     {
-        $this->current = $values + $this->current;
+        // As the real storage does: a null value forgets the key.
+        foreach ($values as $key => $value) {
+            if (null === $value) {
+                unset($this->current[$key]);
+            } else {
+                $this->current[$key] = $value;
+            }
+        }
     }
 
     public function reset(string $site, ?string $key = null): void
