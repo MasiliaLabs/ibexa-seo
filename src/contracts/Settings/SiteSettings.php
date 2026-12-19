@@ -27,6 +27,15 @@ interface SiteSettings
     public function get(string $key, mixed $fallback = null): mixed;
 
     /**
+     * Checks the values as {@see self::save()} would, writes nothing.
+     *
+     * @param array<string, mixed> $values
+     *
+     * @throws InvalidArgumentException when a key is unknown or a value is not valid
+     */
+    public function validate(array $values): void;
+
+    /**
      * Sets the given keys of a site, the others stay as they are.
      *
      * @param array<string, mixed> $values

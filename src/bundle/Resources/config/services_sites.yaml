@@ -7,3 +7,6 @@ services:
 
     Masilia\Bundle\IbexaSeo\Security\IbexaSitePermissions: ~
     Masilia\Contracts\IbexaSeo\Access\SitePermissions: '@Masilia\Bundle\IbexaSeo\Security\IbexaSitePermissions'
+
+    Masilia\Bundle\IbexaSeo\Command\ExportSettingsCommand: ~
+    Masilia\Bundle\IbexaSeo\Command\ImportSettingsCommand: ~

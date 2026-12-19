@@ -41,6 +41,9 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 ### Added (per-site settings, in progress)
 - Table `masilia_seo_site_settings` (migration `Version20261219000000`, entity `SiteSettingsRecord`) for the SEO settings of each site of `masilia/ibexa-sites`; `masilia:seo:check` reports it when missing. Contract `Settings\SiteSettings` and the list of keys `Settings\SettingKey`. `DoctrineSiteSettings` stores and `SettingsResolver` reads them (the site's value, then the YAML; a robots of the site replaces the YAML one as a whole). Values are validated (a verification key is `[A-Za-z0-9_-]`, a tracker is a `G-…` id, a robots rule is one line, a sitemap is an http(s) URL or a route). `robots.txt`, the Google and Bing verification files and the Twig globals (`masilia_seo.google_gatracker`, `google_anonymizeIp`, `default_metas`, `default_links`) read them through `Settings\SettingsReader`; without a current site, or before the migration has run, the YAML applies as before. Note: the `robots_disallow` of the YAML (deprecated) is still added to a site's own robots.
 
+### Added (moving the settings of a site)
+- `masilia:seo:export <site> [file]` writes the per-site settings as JSON (format `masilia-seo-site-settings`, version 1); `masilia:seo:import <file> [--site=<id>] [--merge] [--dry-run]` reads it. Everything is validated before anything is written; by default what the file does not mention is forgotten, so the site ends up as the file says (`--merge` keeps it). `SiteSettings::validate()` checks values without writing. Needs `masilia/ibexa-sites`.
+
 ### Fixed (found by the CI)
 - Declares `ibexa/content-forms` `^5.0.1` (the form mapper calls `FieldData::getFieldDefinition()`, which 5.0.0 does not have); the loop that lists the content types in the command no longer reuses the variable of the loop that edits them.
 

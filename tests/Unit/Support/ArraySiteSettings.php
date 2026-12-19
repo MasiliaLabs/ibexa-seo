@@ -38,6 +38,13 @@ final class ArraySiteSettings implements SiteSettings
         return \array_key_exists($key, $this->current) ? $this->current[$key] : $fallback;
     }
 
+    public function validate(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            (new \Masilia\Lib\IbexaSeo\Settings\SettingsValidator())->normalize($key, $value);
+        }
+    }
+
     public function save(string $site, array $values): void
     {
         // As the real storage does: a null value forgets the key.

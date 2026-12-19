@@ -77,6 +77,14 @@ final class DoctrineSiteSettings implements SiteSettings
     }
 
     #[Override]
+    public function validate(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            $this->validator->normalize($key, $value);
+        }
+    }
+
+    #[Override]
     public function save(string $site, array $values): void
     {
         $this->assertSite($site);
