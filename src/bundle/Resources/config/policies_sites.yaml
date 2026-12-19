@@ -1,0 +1,8 @@
+# The SEO settings of the sites. "manage" changes them and includes "view". Both can be limited to some sites of the registry of
+# masilia/ibexa-sites (limitation "Site", shared with the other packages); without that limitation a role reaches every site.
+#
+# The limitations of a function are a LIST of identifiers ([Site]), as Ibexa reads them: written as a map (`Site: ~`) the value null
+# becomes an empty identifier and the role editor refuses the policy ("non-existent identifier").
+masilia_seo:
+    view: [Site]
+    manage: [Site]

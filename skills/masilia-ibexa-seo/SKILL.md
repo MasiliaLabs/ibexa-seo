@@ -23,6 +23,10 @@ Only **GA4** ids (`G-XXXXXXXXXX`). Universal Analytics (`UA-…`) is gone: such 
 ## Redirections
 Admin > SEO > redirections: add, remove and import a CSV (policy `novaseobundle.redirects`: `view`, `add`, `remove`, `import`). Type "redirect" (forward) sends the visitor; "rewrite" serves the destination under the source address.
 
+## Per-site settings and permissions
+Per site of the `masilia/ibexa-sites` registry, stored in `masilia_seo_site_settings` (run `doctrine:migrations:migrate`): `robots`, `google_verification`, `bing_verification`, `google_gatracker`, `google_anonymizeIp`, `default_metas`, `default_links`. **The site's value wins over the YAML** (a robots of the site replaces the YAML one as a whole); a key the site did not set, no current site, or a missing table means the YAML applies. Values are validated (a verification key is `[A-Za-z0-9_-]`, a tracker a `G-…` id, a robots rule one line). `sitemap_excludes`/`sitemap_includes` stay in the YAML. There is **no editor yet**: the settings are written through `Masilia\Contracts\IbexaSeo\Settings\SiteSettings` (`save`, `reset`).
+Policy `masilia_seo` (`view`, `manage` which includes `view`), limited to sites with the limitation **Site** of `masilia/ibexa-sites` 1.1 (shared with the cookie consent); no limitation = every site.
+
 ## Check
 `masilia:seo:check [--fix]`: missing tables, orphan rows (`--fix` deletes them), content types with a metas field and the patterns of their metas. Exit code is not 0 on an error. The assistant has the same check read only: `seo.check`.
 

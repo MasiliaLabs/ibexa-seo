@@ -16,6 +16,7 @@ use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware\Configur
 use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware\ContextualizerInterface;
 use Override;
 use Masilia\Contracts\IbexaAi\Os\Capability;
+use Masilia\Contracts\IbexaSites\SiteResource;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -92,6 +93,10 @@ class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInte
         $loader->load('services_nonautowired.yml');
         $loader->load('default_settings.yml');
         $loader->load('admin_ui/services.yml');
+        // The permissions of a site need the registry of sites and its limitation "Site".
+        if (class_exists(SiteResource::class)) {
+            $loader->load('services_sites.yaml');
+        }
         // The capabilities of the assistant only when masilia/ibexa-ai is there to run them.
         if (interface_exists(Capability::class)) {
             $loader->load('capabilities.yaml');

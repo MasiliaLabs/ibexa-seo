@@ -1,0 +1,9 @@
+# Loaded only with masilia/ibexa-sites: what the roles say about the SEO settings of a site, through the limitation "Site" of that package.
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    Masilia\Bundle\IbexaSeo\Security\IbexaSitePermissions: ~
+    Masilia\Contracts\IbexaSeo\Access\SitePermissions: '@Masilia\Bundle\IbexaSeo\Security\IbexaSitePermissions'
