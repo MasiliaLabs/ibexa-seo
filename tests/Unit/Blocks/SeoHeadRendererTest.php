@@ -25,7 +25,7 @@ final class SeoHeadRendererTest extends TestCase
 
         // The template just says what it was given: the real one needs the whole Ibexa Twig.
         return new SeoHeadRenderer(
-            new Environment(new ArrayLoader([SeoHeadRenderer::TEMPLATE => '{{ content is null ? "none" : content.marker }}|{{ location is null ? "none" : location.id }}'])),
+            new Environment(new ArrayLoader([SeoHeadRenderer::TEMPLATE => '{{ content is defined ? content.marker : "none" }}|{{ location is defined ? location.id : "none" }}'])),
             $stack
         );
     }
@@ -64,5 +64,16 @@ final class SeoHeadRendererTest extends TestCase
         self::assertSame('layout|none', $this->renderer(new Request())->render($this->content('layout')));
         self::assertSame('none|none', $this->renderer(new Request())->render(new \stdClass()));
         self::assertSame('none|none', $this->renderer(null)->render());
+    }
+
+    public function testWhatDoesNotExistIsNotDefinedForTheTemplate(): void
+    {
+        // The real template tests `location is defined` and then reads `location.isDraft`: a null would pass the first and break the second.
+        $view = new ContentView();
+        $view->setContent($this->content('page'));
+        $request = new Request();
+        $request->attributes->set('view', $view);
+
+        self::assertSame('page|none', $this->renderer($request)->render());
     }
 }

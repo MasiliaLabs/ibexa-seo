@@ -34,6 +34,15 @@ final readonly class SeoHeadRenderer implements SeoHead
         $page = $view instanceof ContentView ? $view->getContent() : $content;
         $location = $view instanceof ContentView ? $view->getLocation() : null;
 
-        return $this->twig->render(self::TEMPLATE, ['content' => $page instanceof Content ? $page : null, 'location' => $location]);
+        // A variable that is null still passes `is defined` in Twig, and the template then reads `location.isDraft`: only what exists is given.
+        $variables = [];
+        if ($page instanceof Content) {
+            $variables['content'] = $page;
+        }
+        if (null !== $location) {
+            $variables['location'] = $location;
+        }
+
+        return $this->twig->render(self::TEMPLATE, $variables);
     }
 }
