@@ -9,6 +9,7 @@ export interface SettingsDraft {
     robotsAllow: string;
     robotsDisallow: string;
     metas: string;
+    links: string;
 }
 
 function lines(value: unknown): string[] {
@@ -46,6 +47,20 @@ export function parseMetas(value: string): { metas: Record<string, string>; inva
     return { metas, invalid };
 }
 
+/** The JSON of the links field: null for an empty field, an error when it is not a JSON object (the server checks the rest). */
+export function parseLinks(value: string): { links: Record<string, unknown> | null; invalid: boolean } {
+    if (value.trim() === '') {
+        return { links: null, invalid: false };
+    }
+    try {
+        const parsed: unknown = JSON.parse(value);
+
+        return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed) ? { links: parsed as Record<string, unknown>, invalid: false } : { links: null, invalid: true };
+    } catch {
+        return { links: null, invalid: true };
+    }
+}
+
 export function draftFrom(settings: SettingsMap): SettingsDraft {
     const robots = record(settings.robots);
     const metas = record(settings.default_metas);
@@ -57,6 +72,7 @@ export function draftFrom(settings: SettingsMap): SettingsDraft {
         bingVerification: text(settings.bing_verification),
         robotsAllow: lines(robots.allow).join('\n'),
         robotsDisallow: lines(robots.disallow).join('\n'),
+        links: Object.keys(record(settings.default_links)).length === 0 ? '' : JSON.stringify(record(settings.default_links), null, 2),
         metas: Object.entries(metas).filter((entry): entry is [string, string] => typeof entry[1] === 'string').map(([name, content]) => `${name}=${content}`).join('\n'),
     };
 }
@@ -80,6 +96,7 @@ export function toSettings(draft: SettingsDraft, current: SettingsMap): Settings
         bing_verification: draft.bingVerification.trim() === '' ? null : draft.bingVerification.trim(),
         robots: allow.length === 0 && disallow.length === 0 && !hasKept ? null : { ...(hasKept ? kept : {}), allow, disallow },
         default_metas: Object.keys(metas).length === 0 ? null : metas,
+        default_links: parseLinks(draft.links).links,
     };
 }
 

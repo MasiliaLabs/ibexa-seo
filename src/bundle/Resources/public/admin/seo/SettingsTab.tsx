@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
-import { Alert, DropdownField, FormStack, Muted, Notice, Spinner, TextAreaField, TextField, ToggleField } from '@masilia-admin-kit';
+import { Alert, ContextButton, ContextSlot, DropdownField, FormStack, Muted, Notice, Spinner, TextAreaField, TextField, ToggleField } from '@masilia-admin-kit';
 import { notify } from '@masilia-admin-kit/lib';
-import { Button } from '@masilia-admin-kit/ids';
 import type { Api } from './api';
 import { t } from './messages';
-import { draftFrom, isChanged, parseMetas, toSettings } from './settingsDraft';
+import { draftFrom, isChanged, parseLinks, parseMetas, toSettings } from './settingsDraft';
 import type { SettingsDraft } from './settingsDraft';
 import type { SettingsMap, SiteDto } from './types';
 
@@ -60,8 +59,9 @@ export function SettingsTab({ api }: { api: Api }): React.ReactElement {
 
     const save = async () => {
         const invalid = parseMetas(draft.metas).invalid;
-        if (invalid.length > 0) {
-            setProblems({ default_metas: t('settings.metas.hint') });
+        const badLinks = parseLinks(draft.links).invalid;
+        if (invalid.length > 0 || badLinks) {
+            setProblems({ ...(invalid.length > 0 ? { default_metas: t('settings.metas.hint') } : {}), ...(badLinks ? { default_links: t('settings.links.invalid') } : {}) });
 
             return;
         }
@@ -88,7 +88,7 @@ export function SettingsTab({ api }: { api: Api }): React.ReactElement {
         return <Alert type="error" title={t('ui.load_failed')} />;
     }
     if (sites === null || sites.length === 0) {
-        return <Alert type="info" title={t('ui.load_failed')} />;
+        return <Alert type="info" title={t('settings.no_sites')} />;
     }
 
     return (
@@ -109,7 +109,8 @@ export function SettingsTab({ api }: { api: Api }): React.ReactElement {
             <TextAreaField label={t('settings.robots.allow')} hint={t('settings.robots.hint')} value={draft.robotsAllow} disabled={!manage || loading} error={problems.robots} onChange={(value) => set('robotsAllow', value)} />
             <TextAreaField label={t('settings.robots.disallow')} value={draft.robotsDisallow} disabled={!manage || loading} error={problems.robots} onChange={(value) => set('robotsDisallow', value)} />
             <TextAreaField label={t('settings.metas')} hint={t('settings.metas.hint')} value={draft.metas} disabled={!manage || loading} error={problems.default_metas} onChange={(value) => set('metas', value)} />
-            {manage ? <div><Button type="primary" disabled={saving || loading || !isChanged(draft, saved)} onClick={() => void save()}>{t('settings.save')}</Button></div> : null}
+            <TextAreaField label={t('settings.links')} hint={t('settings.links.hint')} value={draft.links} disabled={!manage || loading} error={problems.default_links} onChange={(value) => set('links', value)} />
+            {manage ? <ContextSlot name="save"><ContextButton variant="primary" disabled={saving || loading || !isChanged(draft, saved)} onClick={() => void save()}>{t('settings.save')}</ContextButton></ContextSlot> : null}
         </FormStack>
     );
 }

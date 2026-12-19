@@ -106,6 +106,23 @@ final class SettingsApiControllerTest extends TestCase
         $checker = $this->createStub(Checker::class);
         $checker->method('check')->willReturn([new Finding(Finding::WARNING, 'A table is missing.')]);
 
-        self::assertSame(['findings' => [['level' => 'warning', 'message' => 'A table is missing.']]], self::json((new CheckApiController($checker))->check()));
+        self::assertSame(['findings' => [['level' => 'warning', 'message' => 'A table is missing.']]], self::json((new CheckApiController($checker, $this->permissions(['masilia_seo.view'])))->check()));
+    }
+
+    /** @param list<string> $granted "module.function" */
+    private function permissions(array $granted): \Ibexa\Contracts\Core\Repository\PermissionResolver
+    {
+        $permissions = $this->createStub(\Ibexa\Contracts\Core\Repository\PermissionResolver::class);
+        $permissions->method('hasAccess')->willReturnCallback(static fn (string $module, string $function): bool => \in_array($module.'.'.$function, $granted, true));
+
+        return $permissions;
+    }
+
+    public function testTheCheckNeedsARightOfTheSeoPolicies(): void
+    {
+        $checker = $this->createMock(Checker::class);
+        $checker->expects(self::never())->method('check');
+
+        self::assertSame(403, (new CheckApiController($checker, $this->permissions([])))->check()->getStatusCode());
     }
 }

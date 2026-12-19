@@ -5,6 +5,7 @@
 
 {% set kit_title = 'SEO' %}
 {% set kit_entry = 'masilia-seo-react' %}
+{% set kit_actions = ['save'] %}
 {% set kit_body_class = 'masilia-seo-view' %}
 {% set kit_root = {
     id: 'masilia-seo-root',
@@ -12,7 +13,7 @@
         'with-settings': with_settings ? '1' : '0',
         'redirects': path('masilia_seo_api_redirects_list'),
         'check': path('masilia_seo_api_check'),
-        'imports': path('masilia_seo_api_redirects_imports'),
+        'imports': with_import ? path('masilia_seo_api_redirects_imports') : '',
         'download': path('novactive_platform_admin_ui.download-log-redirect-url', {id: 0})|replace({'/0': '/__ID__'}),
         'sites': with_settings ? path('masilia_seo_api_sites') : '',
         'settings': with_settings ? path('masilia_seo_api_settings_get', {site: '__SITE__'}) : '',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { draftFrom, isChanged, parseMetas, splitLines, toSettings } from './settingsDraft';
+import { draftFrom, isChanged, parseLinks, parseMetas, splitLines, toSettings } from './settingsDraft';
 
 test('the form shows what a site has set', () => {
     const draft = draftFrom({ google_gatracker: 'G-ABC123', google_anonymizeIp: true, robots: { allow: ['/a'], disallow: ['/b', '/c'] }, default_metas: { description: 'Hello = world' } });
@@ -15,7 +15,7 @@ test('the form shows what a site has set', () => {
 test('a site that sets nothing gives an empty form and a save that forgets every key', () => {
     const settings = toSettings(draftFrom({}), {});
 
-    assert.deepEqual(settings, { google_gatracker: null, google_anonymizeIp: null, google_verification: null, bing_verification: null, robots: null, default_metas: null });
+    assert.deepEqual(settings, { google_gatracker: null, google_anonymizeIp: null, google_verification: null, bing_verification: null, robots: null, default_metas: null, default_links: null });
 });
 
 test('the robots keep the crawler rules and the sitemaps of the site', () => {
@@ -41,4 +41,15 @@ test('a change is seen', () => {
 
     assert.equal(isChanged(draft, { ...draft }), false);
     assert.equal(isChanged(draft, { ...draft, googleGa: 'G-1' }), true);
+});
+
+test('the links are a JSON object, read back as the form shows it', () => {
+    const links = { Index: { href: { location_id: 2 }, title: 'Home' } };
+    const draft = draftFrom({ default_links: links });
+
+    assert.deepEqual(parseLinks(draft.links), { links, invalid: false });
+    assert.deepEqual(toSettings(draft, {}).default_links, links);
+    assert.deepEqual(parseLinks('  '), { links: null, invalid: false });
+    assert.equal(parseLinks('{nope').invalid, true);
+    assert.equal(parseLinks('[1]').invalid, true);
 });
