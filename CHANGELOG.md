@@ -47,6 +47,10 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 ### Added (Kaliop)
 - The step `type: seo` of the Kaliop migrations (`mode: update` with `site` and `settings`, `mode: reset` with `site` and an optional `key`), when `mrk-te/ibexa-migration-bundle2` and `masilia/ibexa-sites` are installed. A value that is not valid fails the migration and writes nothing; references `site` and `root_location_id` can be set.
 
+### Changed (the SEO admin page)
+- The admin has one item **SEO** (`/seo`, route `masilia_seo_page`) instead of three; it shows for `novaseobundle.redirects/view` or `masilia_seo/view`. The routes of the old pages (`novaseo_redirect_list`, `novactive_platform_admin_ui.import-redirect-url`, `…history-import-redirect-url`) stay and redirect to it; `…download-log-redirect-url` still serves the log of an import.
+- **Breaking:** the Twig templates `@MasiliaIbexaSeo/platform_admin/*` and `commun/paginator.html.twig`, the form types `RedirectType`, `DeleteUrlType` and `ImportUrlsType`, and the Platform UI scripts, templates and the Font Awesome files (`public/js`, `public/templates`, `public/font`, `public/css/style.css`) are removed. A project that overrides or includes them must stop. `RedirectController` no longer has the `list`, `import` and `history` pages, only redirections to the new one.
+
 ### Added (JSON API of the SEO admin page)
 - `GET|POST /seo/api/redirects`, `DELETE /seo/api/redirects/{id}` (rights `novaseobundle.redirects` view, add, remove), `GET /seo/api/check`, and with `masilia/ibexa-sites` `GET /seo/api/sites`, `GET|PUT /seo/api/settings/{site}`, `DELETE /seo/api/settings/{site}[/{key}]` (`masilia_seo` view or manage; a site that the roles do not allow answers 404 like an unknown one). Invalid values answer 422 with the problem of each field. `POST /seo/api/redirects/import` (multipart, field `file`) and `GET /seo/api/redirects/imports` (right `novaseobundle.redirects/import`). The page `/seo` (React, `masilia/ibexa-admin-kit`) has the tabs Site settings, Redirections, Import and Check. `RedirectRules` gives the checks of a redirection to the page and to the assistant.
 

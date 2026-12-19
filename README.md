@@ -1,6 +1,6 @@
 # masilia/ibexa-seo
 
-SEO for an Ibexa 5 site: metas per content with fallbacks (title, description, Open Graph, Twitter, canonical, robots), `sitemap.xml`, `robots.txt`, redirections (URL wildcards, CSV import), Google and Bing verification.
+SEO for an Ibexa 5 site: metas per content with fallbacks (title, description, Open Graph, Twitter, canonical, robots), `sitemap.xml`, `robots.txt`, redirections (URL wildcards, CSV import), Google and Bing verification; one admin page (**SEO**, `/seo`: per-site settings, redirections, import, check).
 
 A fork of [Novactive/NovaeZSEOBundle](https://github.com/Novactive/NovaeZSEOBundle) (MIT, © AlmaviaCX / Novactive), rebuilt on the layout of the Masilia packages. The improvement plan is tracked in the issues of this repository.
 
