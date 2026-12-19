@@ -63,6 +63,10 @@ services:
         parent: Ibexa\Contracts\AdminUi\Controller\Controller
         tags: ['controller.service_arguments']
 
+    Masilia\Bundle\IbexaSeo\EventListener\CsrfTokenSubscriber:
+        autowire: true
+        autoconfigure: true
+
     Masilia\Bundle\IbexaSeo\Twig\IbexaSeoExtension:
         arguments:
             $consentAvailable: '%masilia_ibexa_seo.consent_available%'

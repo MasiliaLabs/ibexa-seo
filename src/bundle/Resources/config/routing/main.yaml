@@ -1,8 +1,19 @@
+# The routes of the front (sitemap, robots, verification files) answer on every siteaccess; the admin page, its API and the old
+# redirect pages answer only on the siteaccesses of the admin group.
 _novaezseoRoutes:
     resource: "@MasiliaIbexaSeoBundle/Controller/"
     type:     attribute
     prefix:   /
+    exclude:  ['../../../Controller/Admin', '../../../Controller/Api']
 
 _novaezseo_admin_ui:
     resource: "@MasiliaIbexaSeoBundle/Controller/Admin"
     type:     attribute
+    options:
+        siteaccess_group_whitelist: '%admin_group_name%'
+
+_masilia_seo_api:
+    resource: "@MasiliaIbexaSeoBundle/Controller/Api"
+    type:     attribute
+    options:
+        siteaccess_group_whitelist: '%admin_group_name%'
