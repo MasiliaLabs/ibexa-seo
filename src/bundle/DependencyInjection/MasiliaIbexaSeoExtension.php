@@ -17,6 +17,7 @@ use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware\Contextu
 use Override;
 use Kaliop\IbexaMigrationBundle\Core\Executor\RepositoryExecutor;
 use Masilia\Contracts\IbexaAi\Os\Capability;
+use Masilia\Contracts\IbexaBlocks\SeoHead;
 use Masilia\Contracts\IbexaSites\SiteResource;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Config\Resource\FileResource;
@@ -94,6 +95,10 @@ class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInte
         $loader->load('services_nonautowired.yml');
         $loader->load('default_settings.yml');
         $loader->load('admin_ui/services.yml');
+        // The SEO head of the layout of masilia/ibexa-blocks, when it is there.
+        if (interface_exists(SeoHead::class)) {
+            $loader->load('blocks.yaml');
+        }
         // The permissions of a site need the registry of sites and its limitation "Site".
         if (class_exists(SiteResource::class)) {
             $loader->load('services_sites.yaml');

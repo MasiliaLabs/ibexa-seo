@@ -51,6 +51,9 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 - The admin has one item **SEO** (`/seo`, route `masilia_seo_page`) instead of three; it shows for `novaseobundle.redirects/view` or `masilia_seo/view`. The routes of the old pages (`novaseo_redirect_list`, `novactive_platform_admin_ui.import-redirect-url`, `…history-import-redirect-url`) stay and redirect to it; `…download-log-redirect-url` still serves the log of an import.
 - **Breaking:** the Twig templates `@MasiliaIbexaSeo/platform_admin/*` and `commun/paginator.html.twig`, the form types `RedirectType`, `DeleteUrlType` and `ImportUrlsType`, and the Platform UI scripts, templates and the Font Awesome files (`public/js`, `public/templates`, `public/font`, `public/css/style.css`) are removed. A project that overrides or includes them must stop. `RedirectController` no longer has the `list`, `import` and `history` pages, only redirections to the new one.
 
+### Added (layout of masilia/ibexa-blocks)
+- With `masilia/ibexa-blocks` (a release that has `Masilia\Contracts\IbexaBlocks\SeoHead`), the layout gets the SEO head of this package through `masilia_seo_head()`: the metas of the page that is shown (the one of the request, not the content of the layout of the site).
+
 ### Security
 - The admin page, its JSON API and the old redirect pages answer only on the siteaccesses of the admin group (`siteaccess_group_whitelist`); `robots.txt`, the sitemaps and the verification files stay on every siteaccess. The writes of `/seo/api/*` need the CSRF token of the admin (`X-CSRF-Token`).
 

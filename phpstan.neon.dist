@@ -6,6 +6,9 @@ parameters:
     paths:
         - src
     level: 5
+    scanFiles:
+        # The contract of masilia/ibexa-blocks >= 0.16 (an optional integration), when that package is not installed.
+        - tests/Stub/SeoHead.php
     excludePaths:
         # Extends the executors of the Kaliop migration bundle, an optional dependency: its methods are untyped (setReferences() takes an
         # "Object" that no class is named after), and an override cannot add types.
