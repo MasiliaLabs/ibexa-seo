@@ -72,16 +72,16 @@ final readonly class SettingsApiController
         }
 
         // One by one, so that the page can show the problem next to its field; nothing is written unless all are valid.
-        $errors = [];
+        $problems = [];
         foreach ($values as $key => $value) {
             try {
                 $this->settings->validate([(string) $key => $value]);
             } catch (InvalidArgumentException $e) {
-                $errors[(string) $key] = $e->getMessage();
+                $problems[] = ['path' => (string) $key, 'message' => $e->getMessage()];
             }
         }
-        if ([] !== $errors) {
-            return new JsonResponse(['message' => 'Some settings are not valid.', 'errors' => $errors], 422);
+        if ([] !== $problems) {
+            return new JsonResponse(['message' => 'Some settings are not valid.', 'problems' => $problems], 422);
         }
 
         $this->settings->save($found->identifier, $values);

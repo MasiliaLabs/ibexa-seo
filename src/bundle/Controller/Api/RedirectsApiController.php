@@ -70,7 +70,7 @@ final readonly class RedirectsApiController
 
         $errors = RedirectRules::problems($source, $destination, $type, $this->isSource(...));
         if ([] !== $errors) {
-            return new JsonResponse(['message' => 'The redirection is not valid.', 'errors' => $errors], 422);
+            return new JsonResponse(['message' => 'The redirection is not valid.', 'problems' => self::problems($errors)], 422);
         }
 
         try {
@@ -119,6 +119,21 @@ final readonly class RedirectsApiController
             'destination' => $wildcard->destinationUrl,
             'type' => $wildcard->forward ? RedirectRules::REDIRECT : RedirectRules::REWRITE,
         ];
+    }
+
+    /**
+     * @param array<string, string> $errors message by field
+     *
+     * @return list<array{path: string, message: string}>
+     */
+    private static function problems(array $errors): array
+    {
+        $problems = [];
+        foreach ($errors as $path => $message) {
+            $problems[] = ['path' => $path, 'message' => $message];
+        }
+
+        return $problems;
     }
 
     private static function denied(): JsonResponse

@@ -76,7 +76,7 @@ final class RedirectsApiControllerTest extends TestCase
 
         $bad = $controller->create(new Request([], [], [], [], [], [], '{"source":"blog","destination":"javascript:x","type":"maybe"}'));
         self::assertSame(422, $bad->getStatusCode());
-        self::assertEqualsCanonicalizing(['source', 'destination', 'type'], array_keys(self::json($bad)['errors']));
+        self::assertEqualsCanonicalizing(['source', 'destination', 'type'], array_column(self::json($bad)['problems'], 'path'));
         self::assertSame(400, $controller->create(new Request([], [], [], [], [], [], 'nope'))->getStatusCode());
 
         $good = $controller->create(new Request([], [], [], [], [], [], '{"source":"/blog/*","destination":"/news/{1}"}'));
@@ -92,7 +92,7 @@ final class RedirectsApiControllerTest extends TestCase
         $response = $this->controller()->create(new Request([], [], [], [], [], [], '{"source":"/a","destination":"/b"}'));
 
         self::assertSame(422, $response->getStatusCode());
-        self::assertArrayHasKey('destination', self::json($response)['errors']);
+        self::assertSame(['destination'], array_column(self::json($response)['problems'], 'path'));
     }
 
     public function testDelete(): void

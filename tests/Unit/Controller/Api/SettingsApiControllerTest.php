@@ -85,7 +85,7 @@ final class SettingsApiControllerTest extends TestCase
         $response = $controller->put('imal', self::body(['settings' => ['bing_verification' => 'new', 'google_gatracker' => 'UA-1-1', 'nope' => 'x']]));
 
         self::assertSame(422, $response->getStatusCode());
-        self::assertEqualsCanonicalizing(['google_gatracker', 'nope'], array_keys(self::json($response)['errors']));
+        self::assertEqualsCanonicalizing(['google_gatracker', 'nope'], array_column(self::json($response)['problems'], 'path'));
         self::assertSame(['bing_verification' => 'old'], $this->settings->forSite('imal'));
         self::assertSame(400, $controller->put('imal', new Request([], [], [], [], [], [], '{}'))->getStatusCode());
     }
