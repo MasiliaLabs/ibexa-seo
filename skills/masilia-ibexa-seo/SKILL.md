@@ -1,0 +1,59 @@
+---
+name: masilia-ibexa-seo
+description: Install, configure and troubleshoot the SEO of Ibexa 5 sites with masilia/ibexa-seo (fork of novactive/ezseobundle - metas field type, title/description/canonical/robots, sitemap.xml, robots.txt, Google/Bing verification files, URL redirections, Google Analytics 4 through the consent). Use whenever the user talks about SEO, meta tags, the novaseometas / masilia_seo_metas field, sitemap or robots.txt, redirections or URL wildcards, a Search Console verification file, Google Analytics on the front, `masilia:seo:check`, the assistant's `seo.*` capabilities, the `nova_ezseo:` config, or masilia/ibexa-seo / novactive/ezseobundle, even without the package name.
+---
+
+# masilia/ibexa-seo
+
+SEO of the front sites: a **metas field** on the content types (title, description, canonical, robots… with patterns such as `<title|name>`), `/sitemap.xml`, `/robots.txt`, verification files for Google and Bing, an admin page for **redirections** (URL wildcards), and the Google Analytics 4 tag. It replaces `novactive/ezseobundle` (`replace` in composer: nothing else to remove).
+
+## Install
+`composer require masilia/ibexa-seo`; enable `MasiliaIbexaSeoBundle`; import its routes; `doctrine:migrations:migrate` (tables `novaseo_meta`, `novaseo_redirect_import_history`: **unchanged names**, an existing site keeps its data). Then `masilia:seo:check`. Inside DDEV prefix with `ddev exec`.
+
+## Config
+Key `masilia_ibexa_seo:` (per siteaccess). The old `nova_ezseo:` key still works and is merged **under** the new one (deprecated). Parameters: `masilia_ibexa_seo.<siteaccess>.*`. Main settings: `fieldtype_metas_identifier`, `fieldtype_metas` (the metas and their default patterns), `default_metas`, `default_links`, `robots` (sitemap/allow/disallow/rules), `google_gatracker`, `google_verification`, `bing_verification`, `limit_to_rootlocation`, `display_images_in_sitemap`, `sitemap_excludes`, `sitemap_includes`, `custom_fallback_service`.
+
+- Field type identifiers: `novaseometas` (kept) and `masilia_seo_metas` (same behaviour). Add the field to a content type in the admin, or with `nova_ezseo:addnovaseometasfieldtype` (kept name).
+- Twig: the globals are `masilia_seo` (and `nova_ezseo`, same content). The head is built by `@MasiliaIbexaSeo/seometas_head.html.twig`. A page without its own metas takes them from the **root content** of the site, except `canonical` and `robots`, which are never inherited.
+- Verification files: set `google_verification` (the file name, e.g. `google1234abcd.html`) or `bing_verification`; routes `masilia_seo_google_verification` and `masilia_seo_bing_verification`.
+
+## Google Analytics
+Only **GA4** ids (`G-XXXXXXXXXX`). Universal Analytics (`UA-…`) is gone: such an id prints nothing, only an HTML comment. Printed in `prod` only. With `masilia/ibexa-consent` installed, the tag is printed through `masilia_consent_script('ga4')` and waits for the visitor (declare the service **ga4** in the Cookie manager of the site); otherwise the plain tag is printed. Templates read `masilia_seo.analytics` (`id`, `valid`, `consent`).
+
+## Redirections
+Admin > SEO > redirections: add, remove and import a CSV (policy `novaseobundle.redirects`: `view`, `add`, `remove`, `import`). Type "redirect" (forward) sends the visitor; "rewrite" serves the destination under the source address.
+
+## Per-site settings and permissions
+Per site of the `masilia/ibexa-sites` registry, stored in `masilia_seo_site_settings` (run `doctrine:migrations:migrate`): `robots`, `google_verification`, `bing_verification`, `google_gatracker`, `google_anonymizeIp`, `default_metas`, `default_links`. **The site's value wins over the YAML** (a robots of the site replaces the YAML one as a whole); a key the site did not set, no current site, or a missing table means the YAML applies. Values are validated (a verification key is `[A-Za-z0-9_-]`, a tracker a `G-…` id, a robots rule one line). `sitemap_excludes`/`sitemap_includes` stay in the YAML. There is **no editor yet**: the settings are written through `Masilia\Contracts\IbexaSeo\Settings\SiteSettings` (`save`, `reset`).
+Policy `masilia_seo` (`view`, `manage` which includes `view`), limited to sites with the limitation **Site** of `masilia/ibexa-sites` 1.1 (shared with the cookie consent); no limitation = every site.
+
+## Move the settings of a site between environments
+`masilia:seo:export <site> [file]` then `masilia:seo:import <file> [--site=<id>] [--merge] [--dry-run]`. The file is JSON (`format: masilia-seo-site-settings`, `version: 1`, `site`, `settings`). The import checks every value first and writes nothing if one is invalid; without `--merge` the keys the file does not mention are forgotten. An id of Google Analytics or a verification key may differ between environments: check them after an import (`--dry-run` shows what would change).
+
+## Kaliop step
+With `mrk-te/ibexa-migration-bundle2` and `masilia/ibexa-sites`:
+```yaml
+-
+    type: seo
+    mode: update            # or reset (optional `key`; without it every setting of the site is forgotten)
+    site: imal              # identifier in the registry of sites
+    settings:
+        google_gatracker: G-ABC123XYZ
+        google_verification: abc123
+        robots: { disallow: ['/private'], rules: [{ user_agents: [GPTBot], disallow: ['/'] }] }
+        bing_verification: ~   # a null value forgets the key
+```
+The settings are validated like everywhere else; an invalid value fails the migration and nothing is written.
+
+## Check
+`masilia:seo:check [--fix]`: missing tables, orphan rows (`--fix` deletes them), content types with a metas field and the patterns of their metas. Exit code is not 0 on an error. The assistant has the same check read only: `seo.check`.
+
+## Assistant (needs masilia/ibexa-ai)
+`seo.check` (read) and `seo.redirect.list` (read, optional `search`, max 200 items; needs `novaseobundle.redirects/view`). With `masilia/ibexa-sites` also installed: `seo.settings.get` (read, `masilia_seo/view`), `seo.settings.set` (write: `site` + `values`, an object of setting => value; null or empty forgets the key; nothing is written if one value is invalid) and `seo.settings.reset` (destructive: one `key` or all). A site that the roles do not allow answers like an unknown one. `seo.redirect.add` (`source` starting with `/`, `destination` `/…` or `https://…`, `type` redirect|rewrite; needs `novaseobundle.redirects/add`) and `seo.redirect.remove` (`id`, destructive; needs `/remove`). Editing the metas of a content is **not** a capability yet.
+
+## Troubleshooting
+- 500 or "Missing tables": run the migration, then `masilia:seo:check`.
+- Metas of a page empty: the field is not on its content type (`masilia:seo:check` lists the types that have it) or its patterns refer to a field that does not exist.
+- A sitemap without a content you expect: `sitemap_excludes` and `sitemap_includes` are **both** applied (the include does not override an exclude, despite the comment in the settings).
+- GA tag missing: not `prod`, not a `G-` id, or the service **ga4** is not accepted by the visitor (consent).
+- Search Console file 404: `google_verification` is empty for this siteaccess.
