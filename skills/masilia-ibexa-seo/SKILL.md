@@ -20,6 +20,9 @@ Key `masilia_ibexa_seo:` (per siteaccess). The old `nova_ezseo:` key still works
 ## Google Analytics
 Only **GA4** ids (`G-XXXXXXXXXX`). Universal Analytics (`UA-…`) is gone: such an id prints nothing, only an HTML comment. Printed in `prod` only. With `masilia/ibexa-consent` installed, the tag is printed through `masilia_consent_script('ga4')` and waits for the visitor (declare the service **ga4** in the Cookie manager of the site); otherwise the plain tag is printed. Templates read `masilia_seo.analytics` (`id`, `valid`, `consent`).
 
+## In the layout of masilia/ibexa-blocks
+From the release of `masilia/ibexa-blocks` that has the `SeoHead` contract (0.16), its layout prints the SEO head of this package (`{{ masilia_seo_head(content) }}` in the `seo_metas` block): nothing to include in a theme. Before that release the layout included a template of the old bundle that no longer exists, so the metas were silently missing: update blocks to get them.
+
 ## Redirections
 Admin > SEO (`/seo`, a React page of `masilia/ibexa-admin-kit`; tabs: Site settings with `masilia/ibexa-sites`, Redirections, Import, Check; its JSON API is under `/seo/api`): add, remove and import a text file of `source;destination` lines (policy `novaseobundle.redirects`: `view`, `add`, `remove`, `import`). Type "redirect" (forward) sends the visitor; "rewrite" serves the destination under the source address.
 
