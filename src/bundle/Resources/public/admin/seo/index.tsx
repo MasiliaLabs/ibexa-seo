@@ -19,6 +19,8 @@ function configFrom(container: HTMLElement): PageConfig {
         redirects: data.redirects ?? '',
         check: data.check ?? '',
         sites: data.sites ?? '',
+        imports: data.imports ?? '',
+        download: data.download ?? '',
         settings: data.settings ?? '',
     };
 }

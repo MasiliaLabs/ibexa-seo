@@ -4,6 +4,7 @@ import { AdminProviders, Tabs } from '@masilia-admin-kit';
 import { createApi } from './api';
 import { CheckTab } from './CheckTab';
 import { t } from './messages';
+import { ImportTab } from './ImportTab';
 import { RedirectsTab } from './RedirectsTab';
 import { SettingsTab } from './SettingsTab';
 import type { PageConfig } from './types';
@@ -16,6 +17,7 @@ export function SeoApp({ config }: { config: PageConfig }): React.ReactElement {
     const tabs = [
         ...(config.withSettings ? [{ id: 'settings', label: t('tab.settings'), content: <SettingsTab api={api} /> }] : []),
         { id: 'redirects', label: t('tab.redirects'), content: <RedirectsTab api={api} /> },
+        ...(config.imports !== '' ? [{ id: 'import', label: t('tab.import'), content: <ImportTab api={api} /> }] : []),
         { id: 'check', label: t('tab.check'), content: <CheckTab api={api} /> },
     ];
 

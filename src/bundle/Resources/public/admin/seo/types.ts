@@ -13,6 +13,25 @@ export interface RedirectsPage {
     limit: number;
 }
 
+export interface ImportItem {
+    source: string;
+    destination: string;
+    message: string;
+    imported: boolean;
+}
+
+export interface ImportResult {
+    totalImported: number;
+    totalUrls: number;
+    items: ImportItem[];
+}
+
+export interface ImportLogDto {
+    id: number;
+    name: string;
+    date: string;
+}
+
 export interface SiteDto {
     identifier: string;
     name: string;
@@ -33,6 +52,9 @@ export interface PageConfig {
     redirects: string;
     check: string;
     sites: string;
+    imports: string;
+    /** the address of the log of an import, with "__ID__" where its id goes */
+    download: string;
     /** the address of the settings of a site, with "__SITE__" where the identifier goes */
     settings: string;
 }

@@ -17,7 +17,7 @@ interface RedirectImporter
     public function saveFileHistory(string $originalFileName, string $fileLog): void;
 
     /**
-     * @return list<object> the imports, newest data last (what `novaseo_redirect_import_history` holds)
+     * @return list<ImportLog> the imports, newest data last (what `novaseo_redirect_import_history` holds)
      */
     public function getLogsHistory(): array;
 

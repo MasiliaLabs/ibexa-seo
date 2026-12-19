@@ -13,11 +13,12 @@
 namespace Masilia\Lib\IbexaSeo\Entity;
 
 use DateTime;
+use Masilia\Contracts\IbexaSeo\Redirect\ImportLog;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Table(name: 'novaseo_redirect_import_history')]
 #[ORM\Entity]
-class RedirectImportHistory
+class RedirectImportHistory implements ImportLog
 {
     /**
      * @var int
