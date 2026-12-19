@@ -30,6 +30,21 @@ Policy `masilia_seo` (`view`, `manage` which includes `view`), limited to sites 
 ## Move the settings of a site between environments
 `masilia:seo:export <site> [file]` then `masilia:seo:import <file> [--site=<id>] [--merge] [--dry-run]`. The file is JSON (`format: masilia-seo-site-settings`, `version: 1`, `site`, `settings`). The import checks every value first and writes nothing if one is invalid; without `--merge` the keys the file does not mention are forgotten. An id of Google Analytics or a verification key may differ between environments: check them after an import (`--dry-run` shows what would change).
 
+## Kaliop step
+With `mrk-te/ibexa-migration-bundle2` and `masilia/ibexa-sites`:
+```yaml
+-
+    type: seo
+    mode: update            # or reset (optional `key`; without it every setting of the site is forgotten)
+    site: imal              # identifier in the registry of sites
+    settings:
+        google_gatracker: G-ABC123XYZ
+        google_verification: abc123
+        robots: { disallow: ['/private'], rules: [{ user_agents: [GPTBot], disallow: ['/'] }] }
+        bing_verification: ~   # a null value forgets the key
+```
+The settings are validated like everywhere else; an invalid value fails the migration and nothing is written.
+
 ## Check
 `masilia:seo:check [--fix]`: missing tables, orphan rows (`--fix` deletes them), content types with a metas field and the patterns of their metas. Exit code is not 0 on an error. The assistant has the same check read only: `seo.check`.
 

@@ -44,6 +44,9 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 ### Added (moving the settings of a site)
 - `masilia:seo:export <site> [file]` writes the per-site settings as JSON (format `masilia-seo-site-settings`, version 1); `masilia:seo:import <file> [--site=<id>] [--merge] [--dry-run]` reads it. Everything is validated before anything is written; by default what the file does not mention is forgotten, so the site ends up as the file says (`--merge` keeps it). `SiteSettings::validate()` checks values without writing. Needs `masilia/ibexa-sites`.
 
+### Added (Kaliop)
+- The step `type: seo` of the Kaliop migrations (`mode: update` with `site` and `settings`, `mode: reset` with `site` and an optional `key`), when `mrk-te/ibexa-migration-bundle2` and `masilia/ibexa-sites` are installed. A value that is not valid fails the migration and writes nothing; references `site` and `root_location_id` can be set.
+
 ### Fixed (found by the CI)
 - Declares `ibexa/content-forms` `^5.0.1` (the form mapper calls `FieldData::getFieldDefinition()`, which 5.0.0 does not have); the loop that lists the content types in the command no longer reuses the variable of the loop that edits them.
 

@@ -47,7 +47,8 @@ final class ArraySiteSettings implements SiteSettings
 
     public function save(string $site, array $values): void
     {
-        // As the real storage does: a null value forgets the key.
+        // As the real storage does: everything is checked before anything is written, and a null value forgets the key.
+        $this->validate($values);
         foreach ($values as $key => $value) {
             if (null === $value) {
                 unset($this->current[$key]);
@@ -59,6 +60,10 @@ final class ArraySiteSettings implements SiteSettings
 
     public function reset(string $site, ?string $key = null): void
     {
+        if (null !== $key) {
+            \Masilia\Contracts\IbexaSeo\Settings\SettingKey::assertKnown($key);
+        }
+
         if (null === $key) {
             $this->current = [];
         } else {

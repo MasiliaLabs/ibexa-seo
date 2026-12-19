@@ -6,6 +6,10 @@ parameters:
     paths:
         - src
     level: 5
+    excludePaths:
+        # Extends the executors of the Kaliop migration bundle, an optional dependency: its methods are untyped (setReferences() takes an
+        # "Object" that no class is named after), and an override cannot add types.
+        - src/bundle/Migration
     reportUnmatchedIgnoredErrors: true
     ignoreErrors:
         # The metas are resolved with the name schema of Ibexa (the `<title|name>` patterns): MetaNameSchema extends the service that
