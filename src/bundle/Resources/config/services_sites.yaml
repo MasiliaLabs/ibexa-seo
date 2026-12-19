@@ -10,3 +10,6 @@ services:
 
     Masilia\Bundle\IbexaSeo\Command\ExportSettingsCommand: ~
     Masilia\Bundle\IbexaSeo\Command\ImportSettingsCommand: ~
+
+    Masilia\Bundle\IbexaSeo\Controller\Api\Sites\SettingsApiController:
+        tags: ['controller.service_arguments']

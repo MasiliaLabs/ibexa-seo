@@ -9,15 +9,13 @@ use Masilia\Contracts\IbexaAi\Os\AbstractCapability;
 use Masilia\Contracts\IbexaAi\Os\CapabilityResult;
 use Masilia\Contracts\IbexaAi\Os\Preview;
 use Masilia\Contracts\IbexaAi\Os\Risk;
+use Masilia\Contracts\IbexaSeo\Redirect\RedirectRules;
 use Override;
 use Throwable;
 
 /** @internal */
 final class SeoRedirectAddCapability extends AbstractCapability
 {
-    private const string SOURCE = '#^/[^\s]*$#';
-    private const string DESTINATION = '#^(/|https?://)[^\s]*$#';
-
     public function __construct(private readonly URLWildcardService $urlWildcardService)
     {
     }
@@ -82,20 +80,9 @@ final class SeoRedirectAddCapability extends AbstractCapability
         $destination = self::text($arguments['destination'] ?? null);
         $type = $arguments['type'] ?? 'redirect';
 
-        if (1 !== preg_match(self::SOURCE, $source)) {
-            return '"source" must be an address of the site that starts with "/", without spaces.';
-        }
-        if (1 !== preg_match(self::DESTINATION, $destination)) {
-            return '"destination" must start with "/" or be a full http(s) address, without spaces.';
-        }
-        if ($source === $destination) {
-            return 'The source and the destination are the same address.';
-        }
-        if ('redirect' !== $type && 'rewrite' !== $type) {
-            return '"type" must be "redirect" or "rewrite".';
-        }
-        if ($this->resolves($destination)) {
-            return sprintf('The destination "%s" is already the source of a redirection: that would chain two redirections.', $destination);
+        $problems = RedirectRules::problems($source, $destination, \is_string($type) ? $type : '', $this->resolves(...));
+        if ([] !== $problems) {
+            return reset($problems);
         }
 
         return null;

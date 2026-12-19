@@ -53,7 +53,7 @@ services:
     # OTHER SERVICES
     Masilia\Bundle\IbexaSeo\Controller\:
         resource: '../../Controller'
-        exclude: '../../Controller/Admin'
+        exclude: ['../../Controller/Admin', '../../Controller/Api/Sites']
         tags: ['controller.service_arguments']
         bind:
             $fieldHelper: '@Ibexa\Core\Helper\FieldHelper'
