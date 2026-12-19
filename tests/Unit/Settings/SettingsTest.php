@@ -198,8 +198,8 @@ final class SettingsTest extends TestCase
 
     private function settings(): DoctrineSiteSettings
     {
-        $current = new class($this) implements CurrentSite {
-            public function __construct(private readonly SettingsTest $test)
+        $current = new readonly class($this) implements CurrentSite {
+            public function __construct(private SettingsTest $test)
             {
             }
 

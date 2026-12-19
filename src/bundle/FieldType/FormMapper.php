@@ -49,9 +49,7 @@ class FormMapper implements FieldDefinitionFormMapperInterface, FieldValueFormMa
 
         $aConfigurations = $data->fieldDefinition->fieldSettings['configuration'];
         foreach (array_keys($metasConfig) as $key) {
-            if (!isset($aConfigurations[$key])) {
-                $aConfigurations[$key] = '';
-            }
+            $aConfigurations[$key] ??= '';
         }
         $data->fieldSettings['configuration'] = $aConfigurations;
 
@@ -95,9 +93,7 @@ class FormMapper implements FieldDefinitionFormMapperInterface, FieldValueFormMa
 
         // able to add a meta which is not existant on your draft but on the configuration yml
         foreach ($metasConfig as $key => $arrayValue) {
-            if (!isset($data->value->metas[$key])) {
-                $data->value->metas[$key] = new Meta($key, '');
-            }
+            $data->value->metas[$key] ??= new Meta($key, '');
         }
         // to avoid an 500 error, unset a meta if you have a draft which is not ISO with your configuration YML.
         // able to not delete an enter on the table nova meta.

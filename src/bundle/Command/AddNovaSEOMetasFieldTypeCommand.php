@@ -26,6 +26,14 @@ use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[\Symfony\Component\Console\Attribute\AsCommand(name: 'nova_ezseo:addnovaseometasfieldtype', description: 'Add the novaseometas FieldType to Content Types', help: <<<'TXT'
+The command <info>%command.name%</info> add the FieldType 'novaseometas'.
+You can select the Content Type via the <info>identifier</info>, <info>identifiers</info>,
+<info>group_identifier</info> option.
+    - Identifier will be: <comment>%masilia_ibexa_seo.default.fieldtype_metas_identifier%</comment>
+    - Name will be: <comment>Metas</comment>
+    - Category will be: <comment>SEO</comment>
+TXT)]
 class AddNovaSEOMetasFieldTypeCommand extends Command
 {
     public function __construct(
@@ -41,7 +49,6 @@ class AddNovaSEOMetasFieldTypeCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setName('nova_ezseo:addnovaseometasfieldtype')
             ->addOption('identifier', null, InputOption::VALUE_REQUIRED, 'a content type identifier')
             ->addOption(
                 'identifiers',
@@ -49,19 +56,7 @@ class AddNovaSEOMetasFieldTypeCommand extends Command
                 InputOption::VALUE_REQUIRED,
                 'some content types identifier, separated by a comma'
             )
-            ->addOption('group_identifier', null, InputOption::VALUE_REQUIRED, 'a content type group identifier')
-            ->setDescription(
-                'Add the novaseometas FieldType to Content Types'
-            )->setHelp(
-                <<<EOT
-The command <info>%command.name%</info> add the FieldType 'novaseometas'.
-You can select the Content Type via the <info>identifier</info>, <info>identifiers</info>,
-<info>group_identifier</info> option.
-    - Identifier will be: <comment>%masilia_ibexa_seo.default.fieldtype_metas_identifier%</comment>
-    - Name will be: <comment>Metas</comment>
-    - Category will be: <comment>SEO</comment>
-EOT
-            );
+            ->addOption('group_identifier', null, InputOption::VALUE_REQUIRED, 'a content type group identifier');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -86,9 +81,9 @@ EOT
         }
 
         $output->writeln('<info>Selected Content Type:</info>');
-        foreach ($contentTypes as $contentType) {
-            /* @var ContentType $contentType */
-            $output->writeln("\t- {$contentType->getName($contentType->mainLanguageCode)}");
+        foreach ($contentTypes as $listed) {
+            /* @var ContentType $listed */
+            $output->writeln("\t- {$listed->getName($listed->mainLanguageCode)}");
         }
         /** @var QuestionHelper $helper */
         $helper = $this->getHelper('question');
@@ -100,13 +95,13 @@ EOT
         if (true !== $helper->ask($input, $output, $question)) {
             $io->success('Nothing to do.');
 
-            return 0;
+            return \Symfony\Component\Console\Command\Command::SUCCESS;
         }
 
         if (0 === \count($contentTypes)) {
             $io->success('Nothing to do.');
 
-            return 0;
+            return \Symfony\Component\Console\Command\Command::SUCCESS;
         }
 
         $fieldName = $this->configResolver->getParameter('fieldtype_metas_identifier', 'masilia_ibexa_seo');
@@ -132,7 +127,7 @@ EOT
 
         $io->success('Done.');
 
-        return 0;
+        return \Symfony\Component\Console\Command\Command::SUCCESS;
     }
 
     protected function initialize(InputInterface $input, OutputInterface $output): void

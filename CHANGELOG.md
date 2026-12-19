@@ -41,6 +41,9 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 ### Added (per-site settings, in progress)
 - Table `masilia_seo_site_settings` (migration `Version20261219000000`, entity `SiteSettingsRecord`) for the SEO settings of each site of `masilia/ibexa-sites`; `masilia:seo:check` reports it when missing. Contract `Settings\SiteSettings` and the list of keys `Settings\SettingKey`. `DoctrineSiteSettings` stores and `SettingsResolver` reads them (the site's value, then the YAML; a robots of the site replaces the YAML one as a whole). Values are validated (a verification key is `[A-Za-z0-9_-]`, a tracker is a `G-…` id, a robots rule is one line, a sitemap is an http(s) URL or a route). `robots.txt`, the Google and Bing verification files and the Twig globals (`masilia_seo.google_gatracker`, `google_anonymizeIp`, `default_metas`, `default_links`) read them through `Settings\SettingsReader`; without a current site, or before the migration has run, the YAML applies as before. Note: the `robots_disallow` of the YAML (deprecated) is still added to a site's own robots.
 
+### Fixed (found by the CI)
+- Declares `ibexa/content-forms` `^5.0.1` (the form mapper calls `FieldData::getFieldDefinition()`, which 5.0.0 does not have); the loop that lists the content types in the command no longer reuses the variable of the loop that edits them.
+
 ### Added (permissions)
 - Policy `masilia_seo` with the functions `view` and `manage` (`manage` includes `view`), limited to some sites with the limitation **Site** of `masilia/ibexa-sites` 1.1 (a role without it reaches every site). Without `masilia/ibexa-sites` the policy exists without the limitation. `Masilia\Contracts\IbexaSeo\Access\SitePermissions::can()` answers it for a site. Requires `masilia/ibexa-sites` `^1.1` when installed (`conflict` with older versions). Nothing uses the policy yet: the admin page (2.1) and the write capabilities will.
 

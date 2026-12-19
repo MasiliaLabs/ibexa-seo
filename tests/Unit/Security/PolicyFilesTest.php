@@ -27,7 +27,7 @@ final class PolicyFilesTest extends TestCase
 
     public function testTheProviderGivesTheRedirectionPoliciesAndExactlyOneVariantOfTheSitePolicy(): void
     {
-        $files = array_map('basename', (new PolicyProvider())->getFiles());
+        $files = array_map(basename(...), (new PolicyProvider())->getFiles());
 
         self::assertSame('policies.yaml', $files[0]);
         self::assertCount(2, $files);

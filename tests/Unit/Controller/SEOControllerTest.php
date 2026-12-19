@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class SEOControllerTest extends TestCase
 {
-    private const ROBOTS = [
+    private const array ROBOTS = [
         'allow' => ['/public'],
         'disallow' => ['/admin', '/private'],
         'rules' => [['user_agents' => ['GPTBot', 'CCBot'], 'allow' => [], 'disallow' => ['/']]],

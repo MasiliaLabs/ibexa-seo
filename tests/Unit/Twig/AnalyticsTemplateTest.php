@@ -97,10 +97,10 @@ final class AnalyticsTemplateTest extends TestCase
             'google_anonymizeIp' => '~',
         ]);
         $extension = new IbexaSeoExtension(
-            $this->createMock(Repository::class),
-            $this->createMock(MetaResolver::class),
+            $this->createStub(Repository::class),
+            $this->createStub(MetaResolver::class),
             $config,
-            $this->createMock(LocaleConverterInterface::class),
+            $this->createStub(LocaleConverterInterface::class),
             ArraySiteSettings::resolver($config->all(), $site),
             $consent
         );

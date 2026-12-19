@@ -83,9 +83,9 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
     public function getFilters(): array
     {
         return [
-            new TwigFilter('compute_novaseometas', [$this, 'computeMetas']),
-            new TwigFilter('getposixlocale_novaseometas', [$this, 'getPosixLocale']),
-            new TwigFilter('fallback_novaseometas', [$this, 'getFallbackedMetaContent']),
+            new TwigFilter('compute_novaseometas', $this->computeMetas(...)),
+            new TwigFilter('getposixlocale_novaseometas', $this->getPosixLocale(...)),
+            new TwigFilter('fallback_novaseometas', $this->getFallbackedMetaContent(...)),
         ];
     }
 

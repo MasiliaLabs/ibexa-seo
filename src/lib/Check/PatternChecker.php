@@ -22,7 +22,7 @@ final class PatternChecker
 
         $unresolvable = [];
         foreach ($matches[1] as $token) {
-            $alternatives = array_map('trim', explode('|', $token));
+            $alternatives = array_map(trim(...), explode('|', $token));
             if ([] === array_intersect($alternatives, $fieldIdentifiers)) {
                 $unresolvable[] = $token;
             }

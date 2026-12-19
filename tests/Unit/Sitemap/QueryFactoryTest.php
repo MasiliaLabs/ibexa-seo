@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 final class QueryFactoryTest extends TestCase
 {
-    private const NO_RULES = ['locations' => [], 'subtrees' => [], 'contentTypeIdentifiers' => [], 'object_states' => []];
+    private const array NO_RULES = ['locations' => [], 'subtrees' => [], 'contentTypeIdentifiers' => [], 'object_states' => []];
 
     public function testTheDefaultQueryIsTheVisibleContentInTheLanguagesOfTheSite(): void
     {

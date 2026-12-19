@@ -118,7 +118,7 @@ final class SitemapControllerTest extends TestCase
         $content = $this->createMock(Content::class);
         $content->method('getFields')->willReturn([$field]);
         $content->method('getContentType')->willReturn($contentType);
-        $content->method('getVersionInfo')->willReturn($this->createMock(VersionInfo::class));
+        $content->method('getVersionInfo')->willReturn($this->createStub(VersionInfo::class));
         $service = $this->createMock(ContentService::class);
         $service->method('loadContentByContentInfo')->willReturn($content);
 

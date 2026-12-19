@@ -9,12 +9,12 @@ use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 /**
  * A configuration resolver that answers from an array: the parameters of the `masilia_ibexa_seo` namespace and the others, by name.
  */
-final class ConfigResolverStub implements ConfigResolverInterface
+final readonly class ConfigResolverStub implements ConfigResolverInterface
 {
     /**
      * @param array<string, mixed> $parameters
      */
-    public function __construct(private readonly array $parameters)
+    public function __construct(private array $parameters)
     {
     }
 

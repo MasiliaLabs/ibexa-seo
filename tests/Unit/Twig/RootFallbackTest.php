@@ -84,7 +84,7 @@ final class RootFallbackTest extends TestCase
 
         $config = new ConfigResolverStub(['content.tree_root.location_id' => 2, 'fieldtype_metas_identifier' => 'metas']);
 
-        return new class($repository, $this->createMock(MetaNameSchema::class), $config, $this->createMock(LocaleConverterInterface::class), ArraySiteSettings::resolver([])) extends IbexaSeoExtension {
+        return new class($repository, $this->createStub(MetaNameSchema::class), $config, $this->createStub(LocaleConverterInterface::class), ArraySiteSettings::resolver([])) extends IbexaSeoExtension {
             /**
              * @param array<string, Meta> $metas
              */
