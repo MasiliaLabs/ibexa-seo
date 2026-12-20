@@ -4,6 +4,14 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ## [Unreleased]
 
+### Added
+- `masilia:seo:migrate-field-type [--force] [--reverse]`: moves the SEO metas from the field type `novaseometas` to `masilia_seo_metas`, in the field definitions of the content types (drafts included) and in the values of the contents, in one transaction. It only counts what it would change unless `--force` is given; `--reverse` goes back. Run it after a backup, then clear the caches (`cache:clear`, `cache:pool:clear cache.redis cache.app`). The two identifiers keep the same table, so nothing else changes; the old one is removed in 1.0.
+- The same as a Kaliop step: `type: seo`, `mode: migrate_field_type` (and `reverse: true`). Unlike `update` and `reset`, it does not need `masilia/ibexa-sites`: the step is now loaded whenever the migration bundle is installed (its site modes say they need `masilia/ibexa-sites` when it is missing).
+- Contract `Masilia\Contracts\IbexaSeo\Install\FieldTypeMover` (`pending()`, `move()`) and `MovedRows`.
+
+### Changed
+- `masilia:seo:check` and the Check tab of the SEO page name this command in the note about a content type that is still on `novaseometas`.
+
 ## [0.2.1] - 2026-12-20
 
 ### Fixed
