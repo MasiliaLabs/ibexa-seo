@@ -16,6 +16,8 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'settings.ga': 'Google Analytics 4 id',
     'settings.ga.hint': 'Like G-XXXXXXXXXX. Universal Analytics ids (UA-…) are refused. The tracker waits for the visitor’s consent when the consent package is installed.',
     'settings.anonymize': 'Anonymize IP addresses',
+    'settings.on': 'On',
+    'settings.off': 'Off',
     'settings.google_verification': 'Google verification key',
     'settings.bing_verification': 'Bing verification key',
     'settings.verification.hint': 'Letters, digits, "-" and "_": the name of the verification file without its extension.',

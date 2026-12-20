@@ -54,3 +54,13 @@
         font-size: 0.875rem;
     }
 }
+
+.ibexa-label[data-masilia-icon] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.masilia-seo-meta-label__icon {
+    flex: 0 0 auto;
+}

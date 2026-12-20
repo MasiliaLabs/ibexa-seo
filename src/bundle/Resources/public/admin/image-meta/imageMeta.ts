@@ -79,3 +79,15 @@ export function hasSocialProportions(view: ImageView): boolean | null {
 
     return ratio >= 1.7 && ratio <= 2.1;
 }
+
+/**
+ * The address of an icon of the Ibexa set, from the address of another icon already on the page (`.../all-icons.svg#edit`): the
+ * path of the sprite is the one of the admin, so it is not written here. Null when the page has no icon to take it from.
+ */
+export function iconHref(sample: string | null | undefined, id: string): string | null {
+    if (sample === null || sample === undefined || !sample.includes('#') || !/^[a-z0-9-]+$/.test(id)) {
+        return null;
+    }
+
+    return `${sample.slice(0, sample.indexOf('#'))}#${id}`;
+}

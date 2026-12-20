@@ -71,27 +71,29 @@ parameters:
         'og:title':
             label: 'Facebook - Title'
             default_pattern: "<title|name>"
-            icon: 'facebook-official'
+            icon: 'facebook'
         'og:description':
             label: 'Facebook - Description'
             default_pattern: "<short_description|description|title|name>"
-            icon: 'facebook-official'
+            icon: 'facebook'
         'og:image':
             label: 'Facebook - Image'
+            type: 'image'
             default_pattern: "<image|picture>"
-            icon: 'facebook-official'
+            icon: 'facebook'
         'twitter:title':
             label: 'Twitter - Title'
             default_pattern: "<title|name>"
-            icon: 'twitter-square'
+            icon: 'twitter'
         'twitter:description':
             label: 'Twitter - Description'
             default_pattern: "<short_description|description|title|name>"
-            icon: 'twitter-square'
+            icon: 'twitter'
         'twitter:image':
             label: 'Twitter - Image'
+            type: 'image'
             default_pattern: "<image|picture>"
-            icon: 'twitter-square'
+            icon: 'twitter'
         'robots':
             label: 'Robots'
             type: 'select'
@@ -101,4 +103,4 @@ parameters:
                     nofollow: 'nofollow'
                     noindex: 'noindex'
             default_pattern: 'all'
-            icon: 'book'
+            icon: 'robot'

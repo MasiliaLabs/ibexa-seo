@@ -103,7 +103,7 @@ export function SettingsTab({ api }: { api: Api }): React.ReactElement {
             {!manage ? <Alert type="info" title={t('settings.readonly')} /> : null}
             {failed ? <Alert type="error" title={t('ui.load_failed')} /> : null}
             <TextField label={t('settings.ga')} hint={t('settings.ga.hint')} value={draft.googleGa} disabled={!manage || loading} error={problems.google_gatracker} onChange={(value) => set('googleGa', value)} />
-            <ToggleField label={t('settings.anonymize')} checked={draft.anonymizeIp} disabled={!manage || loading} error={problems.google_anonymizeIp} onChange={(value) => set('anonymizeIp', value)} />
+            <ToggleField label={t('settings.anonymize')} onLabel={t('settings.on')} offLabel={t('settings.off')} checked={draft.anonymizeIp} disabled={!manage || loading} error={problems.google_anonymizeIp} onChange={(value) => set('anonymizeIp', value)} />
             <TextField label={t('settings.google_verification')} hint={t('settings.verification.hint')} value={draft.googleVerification} disabled={!manage || loading} error={problems.google_verification} onChange={(value) => set('googleVerification', value)} />
             <TextField label={t('settings.bing_verification')} hint={t('settings.verification.hint')} value={draft.bingVerification} disabled={!manage || loading} error={problems.bing_verification} onChange={(value) => set('bingVerification', value)} />
             <TextAreaField label={t('settings.robots.allow')} hint={t('settings.robots.hint')} value={draft.robotsAllow} disabled={!manage || loading} error={problems.robots} onChange={(value) => set('robotsAllow', value)} />

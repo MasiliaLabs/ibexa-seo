@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaSeo\Controller\Api;
 
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Contracts\IbexaSeo\Image\ImageMeta;
 use Masilia\Contracts\IbexaSeo\Image\ImageMetaResolver;
 use Masilia\Contracts\IbexaSeo\Image\ImageMetaView;
@@ -23,7 +24,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final readonly class ImageMetaApiController
 {
-    public function __construct(private ImageMetaResolver $resolver, private PermissionResolver $permissionResolver)
+    public function __construct(private ImageMetaResolver $resolver, private PermissionResolver $permissionResolver, private ConfigResolverInterface $configResolver)
     {
     }
 
@@ -50,7 +51,9 @@ final readonly class ImageMetaApiController
         // A content that does not exist yet has no id: only the root content of the site can answer.
         $query = $request->query->all();
         $metaName = \is_string($query['meta'] ?? null) && '' !== $query['meta'] ? $query['meta'] : 'og:image';
-        if (!ImageMeta::isImageName($metaName)) {
+        // Only the metas that the configuration declares `type: image` can be asked for.
+        $metas = $this->configResolver->getParameter('fieldtype_metas', 'masilia_ibexa_seo');
+        if (ImageMeta::TYPE !== ($metas[$metaName]['type'] ?? null)) {
             return new JsonResponse(['message' => 'Not an image meta.'], 404);
         }
         $view = $this->resolver->automaticFor($this->id($query['editedContentId'] ?? null), $metaName);

@@ -45,32 +45,38 @@ final class ImageMetaFormTest extends TestCase
         return $entries;
     }
 
-    public function testTheImageMetasAreFoundByTheirNameEvenWhenTheConfigurationDoesNotSayTheirType(): void
+    public function testTheImageMetasAreThoseWhoseTypeIsImage(): void
     {
-        // What the host does: it redefines the entry (a label) and writes no `type`.
-        $entries = $this->views(['og:image' => ['label' => 'Image'], 'twitter:image' => ['label' => 'Image']], ['og:image', 'twitter:image']);
+        $entries = $this->views(['og:image' => ['label' => 'Image', 'type' => 'image'], 'cover' => ['label' => 'Cover', 'type' => 'image']], ['og:image', 'cover']);
 
         foreach ($entries as $entry) {
             self::assertContains(ImageMeta::BLOCK_PREFIX, $entry['content']->vars['block_prefixes']);
         }
-        self::assertSame('twitter:image', $entries['twitter:image']['content']->vars['attr']['data-masilia-seo-image-meta']);
+        self::assertSame('cover', $entries['cover']['content']->vars['attr']['data-masilia-seo-image-meta']);
     }
 
-    public function testTheOtherMetasStayTextInputs(): void
+    public function testAMetaWithoutATypeIsATextInputEvenWhenItIsNamedImage(): void
     {
-        $entries = $this->views(['og:title' => ['label' => 'Title'], 'og:image:alt' => ['label' => 'Alt']], ['og:title', 'og:image:alt']);
+        $entries = $this->views(['og:image' => ['label' => 'Image'], 'twitter:image' => ['label' => 'Image', 'type' => 'text']], ['og:image', 'twitter:image']);
 
         foreach ($entries as $entry) {
             self::assertNotContains(ImageMeta::BLOCK_PREFIX, $entry['content']->vars['block_prefixes']);
         }
     }
 
-    public function testATypeWrittenInTheConfigurationWinsOverTheName(): void
+    public function testTheIconOfTheConfigurationIsGivenToTheLabelAsAnIdOfTheIbexaSet(): void
     {
-        $entries = $this->views(['og:image' => ['label' => 'Image', 'type' => 'text'], 'cover' => ['label' => 'Cover', 'type' => 'image']], ['og:image', 'cover']);
+        $entries = $this->views([
+            'og:title' => ['label' => 'Facebook - Title', 'icon' => 'facebook-official'],
+            'twitter:title' => ['label' => 'Twitter - Title', 'icon' => 'twitter'],
+            'og:image' => ['label' => 'Image', 'type' => 'image', 'icon' => 'image'],
+            'canonical' => ['label' => 'Canonical'],
+        ], ['og:title', 'twitter:title', 'og:image', 'canonical']);
 
-        self::assertNotContains(ImageMeta::BLOCK_PREFIX, $entries['og:image']['content']->vars['block_prefixes']);
-        self::assertContains(ImageMeta::BLOCK_PREFIX, $entries['cover']['content']->vars['block_prefixes']);
+        self::assertSame('facebook', $entries['og:title']['content']->vars['label_attr']['data-masilia-icon']);
+        self::assertSame('twitter', $entries['twitter:title']['content']->vars['label_attr']['data-masilia-icon']);
+        self::assertSame('image', $entries['og:image']['content']->vars['label_attr']['data-masilia-icon']);
+        self::assertArrayNotHasKey('data-masilia-icon', $entries['canonical']['content']->vars['label_attr']);
     }
 
     public function testTheValueIsStillTheTextOfTheAddress(): void
@@ -78,16 +84,6 @@ final class ImageMetaFormTest extends TestCase
         $entries = $this->views(['og:image' => ['label' => 'Image']], ['og:image']);
 
         self::assertSame('/var/a.jpg', $entries['og:image']['content']->vars['value']);
-    }
-
-    public function testTheNamesOfImageMetas(): void
-    {
-        foreach (['og:image', 'twitter:image', 'image'] as $name) {
-            self::assertTrue(ImageMeta::isImageName($name), $name);
-        }
-        foreach (['og:image:alt', 'og:title', 'imagery', 'twitter:image_alt', 'canonical'] as $name) {
-            self::assertFalse(ImageMeta::isImageName($name), $name);
-        }
     }
 
     public function testTheThemeOfTheFormIsRegisteredAndDrawsTheWidget(): void

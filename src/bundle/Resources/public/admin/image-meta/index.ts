@@ -1,6 +1,6 @@
 import { openUdw, udwHost } from '@masilia-admin-kit/lib';
 
-import { contentId, hasSocialProportions, previewState, sizeText, withQuery } from './imageMeta';
+import { contentId, hasSocialProportions, iconHref, previewState, sizeText, withQuery } from './imageMeta';
 import type { ImageView, PreviewState } from './imageMeta';
 
 /**
@@ -17,7 +17,6 @@ interface Labels {
     remove: string;
     automaticContent: string;
     automaticRoot: string;
-    none: string;
     noImage: string;
     recommended: string;
     unavailable: string;
@@ -32,7 +31,6 @@ function labelsOf(root: HTMLElement): Labels {
         remove: d.labelRemove ?? 'Remove',
         automaticContent: d.labelAutomaticContent ?? 'Automatic: the image of the content',
         automaticRoot: d.labelAutomaticRoot ?? 'Automatic: the image of the site',
-        none: d.labelNone ?? 'No image: nothing will be shared',
         noImage: d.labelNoImage ?? 'This content has no image',
         recommended: d.labelRecommended ?? '1200 × 630 recommended',
         unavailable: d.labelUnavailable ?? 'The media library is not available on this page',
@@ -173,8 +171,6 @@ function enhance(root: HTMLElement): void {
             }
         } else if (state.kind === 'manual') {
             line(state.url, 'masilia-seo-image-meta__line masilia-seo-image-meta__line--url');
-        } else if (state.kind === 'none') {
-            line(labels.none);
         }
 
         return text;
@@ -220,8 +216,29 @@ function enhance(root: HTMLElement): void {
     render();
 }
 
+/** The icon of a meta (`icon:` of its configuration, an id of the Ibexa set) in front of its label: Ibexa prints the label itself. */
+function decorateLabels(scope: ParentNode): void {
+    // An icon of the sprite of the Ibexa set (not of a third-party sprite): its address gives the one of the others.
+    const use = document.querySelector('svg.ibexa-icon use[*|href*="all-icons.svg"]');
+    const sample = use?.getAttribute('xlink:href') ?? use?.getAttribute('href');
+    scope.querySelectorAll<HTMLElement>('label[data-masilia-icon]').forEach((label) => {
+        const href = iconHref(sample, label.dataset.masiliaIcon ?? '');
+        if (href === null || label.querySelector('.masilia-seo-meta-label__icon') !== null) {
+            return;
+        }
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'ibexa-icon ibexa-icon--small masilia-seo-meta-label__icon');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', href);
+        use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', href);
+        svg.append(use);
+        label.prepend(svg);
+    });
+}
+
 function enhanceAll(scope: ParentNode = document): void {
     scope.querySelectorAll<HTMLElement>(SELECTOR).forEach(enhance);
+    decorateLabels(scope);
 }
 
 if (document.readyState === 'loading') {

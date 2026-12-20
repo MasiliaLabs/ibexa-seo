@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { contentId, hasSocialProportions, previewState, sizeText, withQuery } from './imageMeta';
+import { contentId, hasSocialProportions, iconHref, previewState, sizeText, withQuery } from './imageMeta';
 import type { ImageView } from './imageMeta';
 
 const view = (over: Partial<ImageView> = {}): ImageView => ({ url: '/var/a.jpg', name: 'A', width: 1200, height: 630, source: 'own', ...over });
@@ -43,4 +43,11 @@ test('the size is written when known, and the proportions of a social card are c
     assert.equal(hasSocialProportions(view()), true);
     assert.equal(hasSocialProportions(view({ width: 800, height: 800 })), false);
     assert.equal(hasSocialProportions(view({ height: null })), null);
+});
+
+test('the address of an icon is the sprite of the admin with the id asked for', () => {
+    assert.equal(iconHref('/bundles/x/all-icons.svg#edit', 'facebook'), '/bundles/x/all-icons.svg#facebook');
+    assert.equal(iconHref(null, 'facebook'), null);
+    assert.equal(iconHref('/no-fragment.svg', 'facebook'), null);
+    assert.equal(iconHref('/a.svg#b', 'bad id"><script>'), null);
 });
