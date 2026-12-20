@@ -4,6 +4,9 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ## [Unreleased]
 
+### Fixed
+- The picker of the image metas never appeared: the configuration tree gave every meta `type: text` by default (and refused `image`), so a meta without a written `type` was never recognised by its name. A meta has no type unless the project writes one; `image` is now an accepted type.
+
 ## [0.4.0] - 2026-12-20
 
 ### Added
