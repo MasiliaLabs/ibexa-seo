@@ -136,6 +136,7 @@
     box-shadow: none;
 }
 
-.ibexa-field-edit--novaseometas legend {
+.ibexa-field-edit--novaseometas legend,
+.ibexa-field-edit--masilia_seo_metas legend {
     display: none;
 }

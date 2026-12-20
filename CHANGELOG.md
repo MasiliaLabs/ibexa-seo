@@ -11,6 +11,9 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 - The same as a Kaliop step: `type: seo`, `mode: migrate_field_type` (and `reverse: true`, a real boolean: a quoted or numeric value is refused). Unlike `update` and `reset`, it does not need `masilia/ibexa-sites`: the step is now loaded whenever the migration bundle is installed (its site modes say they need `masilia/ibexa-sites` when it is missing).
 - Contract `Masilia\Contracts\IbexaSeo\Install\FieldTypeMover` (`pending()`, `move()`) and `MovedRows`.
 
+### Fixed
+- The edit form of the field under the new identifier `masilia_seo_metas` hid its legend only for `novaseometas` (the style listed one class): both classes are now covered.
+
 ### Changed
 - `masilia:seo:check` and the Check tab of the SEO page name this command in the note about a content type that is still on `novaseometas`.
 
