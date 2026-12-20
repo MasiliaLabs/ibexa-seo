@@ -4,6 +4,9 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ## [Unreleased]
 
+### Fixed
+- The SEO metas of the content edit form showed each label twice (the entry of the collection and the field inside it). Each meta now has one label, the configured one (`fieldtype_metas.<name>.label`, e.g. "Facebook - Title"), with the technical name as the fallback; the inline `font-weight` style of the label is gone. The names of the form fields and the stored values do not change.
+
 ## [0.2.0] - 2026-12-20
 
 ### Changed
