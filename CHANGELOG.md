@@ -4,6 +4,11 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-20
+
+### Security
+- `GET /seo/api/sites` answered 200 with an empty list to a visitor who was not signed in: it had no check of its own, only the per-site one. It now answers 403 without the policy `masilia_seo/view` (like `/seo/api/check`). Nothing about the sites was exposed (the list was empty, only the fixed list of setting keys was returned).
+
 ## [0.1.0] - 2026-12-20
 
 First release of the Masilia fork of [Novactive/NovaeZSEOBundle](https://github.com/Novactive/NovaeZSEOBundle) (v8.0.2, MIT), rebuilt on the layout of the Masilia packages (`src/bundle`, `src/lib`, `src/contracts`) for Ibexa 5. It `replace`s `novactive/ezseobundle`; the moving path is in [UPGRADE.md](UPGRADE.md).
@@ -41,5 +46,6 @@ First release of the Masilia fork of [Novactive/NovaeZSEOBundle](https://github.
 - PHPStan reports nothing, without a baseline. Exceptions written down in `phpstan.neon.dist`, with the reason: `MetaNameSchema` builds on internal classes of the Ibexa name schema, the field type converter builds `FieldSettings`, and the Kaliop step is not analysed (its parent has untyped methods).
 - Not exercised against a real Ibexa host yet: the build of the admin page, the migration of `masilia_seo_site_settings` on MariaDB, the rendering of the real `seometas_head` template, and the integrations that need `masilia/ibexa-sites` 1.1.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.1.1...HEAD
+[0.1.1]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/MasiliaLabs/ibexa-seo/releases/tag/0.1.0
