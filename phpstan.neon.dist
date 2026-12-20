@@ -1,0 +1,32 @@
+includes:
+    - vendor/masilia/ibexa-dev-tools/config/phpstan.neon
+    - vendor/masilia/ibexa-dev-tools/config/layers.neon
+
+parameters:
+    paths:
+        - src
+    level: 5
+    scanFiles:
+        # The contract of masilia/ibexa-blocks >= 0.16 (an optional integration), when that package is not installed.
+        - tests/Stub/SeoHead.php
+    excludePaths:
+        # Extends the executors of the Kaliop migration bundle, an optional dependency: its methods are untyped (setReferences() takes an
+        # "Object" that no class is named after), and an override cannot add types.
+        - src/bundle/Migration
+    reportUnmatchedIgnoredErrors: true
+    ignoreErrors:
+        # The metas are resolved with the name schema of Ibexa (the `<title|name>` patterns): MetaNameSchema extends the service that
+        # resolves them for the names of the contents, and builds the pieces that it needs. Ibexa gives no public service for it: this is
+        # the one place that depends on these classes, and it is covered by Ibexa's own tests of the name schema.
+        -
+            identifiers:
+                - class.extendsInternalClass
+                - method.internalClass
+                - new.internalClass
+                - parameter.internalClass
+                - property.internalClass
+            path: src/lib/MetaNameSchema.php
+        # A field type converter builds the settings of the field definition with this class, as every converter of Ibexa does.
+        -
+            identifier: new.internalClass
+            path: src/lib/FieldType/Metas/Converter.php

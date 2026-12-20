@@ -1,0 +1,4 @@
+# Loaded only when masilia/ibexa-blocks (its SeoHead contract) is installed: the SEO part of the head of its layout.
+services:
+    Masilia\Bundle\IbexaSeo\Blocks\SeoHeadRenderer:
+        autowire: true

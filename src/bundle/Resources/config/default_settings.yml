@@ -1,0 +1,104 @@
+parameters:
+    masilia_ibexa_seo.default.robots_disallow: []
+    masilia_ibexa_seo.default.robots:
+        sitemap:
+#            - { route : '_novaseo_sitemap_index' }
+#            - { url : 'https://www.google.fr/sitemap.xml' }
+        allow: []
+        disallow: []
+        rules:
+#            -
+#                user_agents: ['meta-externalagent']
+#                disallow: ['/']
+    masilia_ibexa_seo.default.google_gatracker: ~
+    masilia_ibexa_seo.default.google_verification: ~
+    masilia_ibexa_seo.default.google_anonymizeIp: ~
+    masilia_ibexa_seo.default.bing_verification: ~
+    masilia_ibexa_seo.default.custom_fallback_service: ~
+    masilia_ibexa_seo.default.limit_to_rootlocation: ~
+    masilia_ibexa_seo.default.display_images_in_sitemap: ~
+    masilia_ibexa_seo.default.sitemap_excludes:
+        locations: []
+        subtrees: []
+        contentTypeIdentifiers: ['image']
+        object_states: []
+    # Includes take precedence on excludes.
+    masilia_ibexa_seo.default.sitemap_includes:
+        locations: []
+        subtrees: []
+        contentTypeIdentifiers: []
+        object_states: []
+    masilia_ibexa_seo.default.default_metas:
+        author: "Ibexa Community Bundle Nova eZ SEO Bundle"
+        copyright: ~
+        generator: "Ibexa Platform"
+        MSSmartTagsPreventParsing: "TRUE"
+    masilia_ibexa_seo.default.default_links:
+        Index:
+            href: { location_id: 2 }
+            title: 'Home'
+#        Top:
+#            href: { route : 'route_name' }
+#            title: 'Home'
+#        Search:
+#            href: { route: 'search_route_name' }
+#            title: 'Search'
+        'Shortcut icon':
+            href: { asset: { path: '/bundles/sitebundle/images/favicon.ico' } }
+            type: 'image/x-icon'
+#        Alternate:
+#            href: { route: 'rss_feed_route_name' }
+#            title: 'RSS'
+#            type: 'application/rss+xml'
+    masilia_ibexa_seo.default.fieldtype_metas_identifier: "metas"
+    masilia_ibexa_seo.default.fieldtype_metas:
+        title:
+            label: 'Title'
+            default_pattern: "<title|name>"
+            icon: 'book'
+        description:
+            label: 'Description'
+            default_pattern: ~
+            icon: 'book'
+        keywords:
+            label: 'Keywords'
+            default_pattern: ~
+            icon: 'tags'
+        'canonical':
+            label: 'External Canonical URL'
+            default_pattern: ~
+            icon: 'link'
+        'og:title':
+            label: 'Facebook - Title'
+            default_pattern: "<title|name>"
+            icon: 'facebook-official'
+        'og:description':
+            label: 'Facebook - Description'
+            default_pattern: "<short_description|description|title|name>"
+            icon: 'facebook-official'
+        'og:image':
+            label: 'Facebook - Image'
+            default_pattern: "<image|picture>"
+            icon: 'facebook-official'
+        'twitter:title':
+            label: 'Twitter - Title'
+            default_pattern: "<title|name>"
+            icon: 'twitter-square'
+        'twitter:description':
+            label: 'Twitter - Description'
+            default_pattern: "<short_description|description|title|name>"
+            icon: 'twitter-square'
+        'twitter:image':
+            label: 'Twitter - Image'
+            default_pattern: "<image|picture>"
+            icon: 'twitter-square'
+        'robots':
+            label: 'Robots'
+            type: 'select'
+            params:
+                choices:
+                    all: 'all'
+                    nofollow: 'nofollow'
+                    noindex: 'noindex'
+            default_pattern: 'all'
+            icon: 'book'

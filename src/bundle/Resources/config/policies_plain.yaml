@@ -1,0 +1,5 @@
+# The same policy when masilia/ibexa-sites is not installed: there is no "Site" limitation to offer, a role reaches the SEO settings of
+# every site.
+masilia_seo:
+    view: ~
+    manage: ~

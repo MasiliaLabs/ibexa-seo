@@ -1,0 +1,208 @@
+<?php
+
+/**
+ * NovaeZSEOBundle MetasType.
+ *
+ * @package   Masilia\Bundle\IbexaSeo
+ *
+ * @author    Novactive <novaseobundle@novactive.com>
+ * @copyright 2015 Novactive
+ * @license   https://github.com/Novactive/NovaeZSEOBundle/blob/master/LICENSE MIT Licence
+ */
+
+namespace Masilia\Lib\IbexaSeo\FieldType\Metas;
+
+use Ibexa\Contracts\Core\FieldType\Value as SPIValue;
+use Ibexa\Contracts\Core\Persistence\Content\FieldValue;
+use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
+use Ibexa\Core\Base\Exceptions\InvalidArgumentType;
+use Ibexa\Core\FieldType\FieldType;
+use Ibexa\Core\FieldType\ValidationError;
+use Ibexa\Core\FieldType\Value as CoreValue;
+use Masilia\Contracts\IbexaSeo\FieldType\Value;
+use Masilia\Lib\IbexaSeo\FieldType\MetaFieldConverter\SeoMetadataFieldTypeRegistry;
+use Masilia\Contracts\IbexaSeo\Meta;
+use Override;
+
+class Type extends FieldType
+{
+    public const IDENTIFIER = 'novaseometas';
+
+    protected $settingsSchema = [
+        'configuration' => [
+            'type' => 'hash',
+            'default' => [],
+        ],
+    ];
+
+    public function __construct(protected SeoMetadataFieldTypeRegistry $metadataFieldTypeRegistry)
+    {
+    }
+
+    /**
+     * Validates the fieldSettings of a FieldDefinitionCreateStruct or FieldDefinitionUpdateStruct.
+     */
+    #[Override]
+    public function validateFieldSettings($fieldSettings): array
+    {
+        $validationErrors = [];
+
+        foreach ($fieldSettings as $settingKey => $settingValue) {
+            switch ($settingKey) {
+                case 'configuration':
+                    if (!\is_array($settingValue)) {
+                        $validationErrors[] = new ValidationError(
+                            "FieldType '%fieldType%' expects setting '%setting%' to be of type '%type%'",
+                            null,
+                            [
+                                '%fieldType%' => $this->getFieldTypeIdentifier(),
+                                '%setting%' => $settingKey,
+                                '%type%' => 'hash',
+                            ],
+                            "[$settingKey]"
+                        );
+                    }
+                    break;
+                default:
+                    $validationErrors[] = new ValidationError(
+                        "Setting '%setting%' is unknown",
+                        null,
+                        [
+                            '%setting%' => $settingKey,
+                        ],
+                        "[$settingKey]"
+                    );
+            }
+        }
+
+        return $validationErrors;
+    }
+
+    /**
+     * Return the FieldType identifier ( Legacy DataTypeString ).
+     */
+    public function getFieldTypeIdentifier(): string
+    {
+        return self::IDENTIFIER;
+    }
+
+    /**
+     * Inspects given $inputValue and potentially converts it into a dedicated value object.
+     */
+    protected function createValueFromInput($inputValue): Value
+    {
+        if (\is_array($inputValue)) {
+            foreach ($inputValue as $index => $inputValueItem) {
+                if (!$inputValueItem instanceof Meta) {
+                    throw new InvalidArgumentType('$inputValue['.$index.']', Meta::class, $inputValueItem);
+                }
+            }
+            $inputValue = new Value($inputValue);
+        }
+
+        return $inputValue;
+    }
+
+    /**
+     * Throws an exception if value structure is not of expected format.
+     *
+     * @throws InvalidArgumentType if the value does not match the expected structure
+     */
+    protected function checkValueStructure(CoreValue $value): void
+    {
+        if (!$value instanceof Value) {
+            throw new InvalidArgumentType('$value', Value::class, $value);
+        }
+    }
+
+    /**
+     * Returns the empty value for this field type.
+     */
+    public function getEmptyValue(): Value
+    {
+        return new Value();
+    }
+
+    /**
+     * Returns a human readable string representation from the given $value.
+     */
+    public function getName(SPIValue $value, FieldDefinition $fieldDefinition, string $languageCode): string
+    {
+        return $value->__toString();
+    }
+
+    /**
+     * Returns information for FieldValue->$sortKey relevant to the field type.
+     */
+    protected function getSortInfo(CoreValue $value): bool
+    {
+        return false;
+    }
+
+    /**
+     * Converts an $hash to the Value defined by the field type.
+     */
+    public function fromHash($hash): Value
+    {
+        if (!\is_array($hash)) {
+            return new Value([]);
+        }
+
+        return new Value($this->metadataFieldTypeRegistry->fromHash($hash));
+    }
+
+    /**
+     * Converts the given $value into a plain hash format.
+     */
+    public function toHash(SPIValue $value): array
+    {
+        if (!$value instanceof Value) {
+            throw new InvalidArgumentType('$value', Value::class, $value);
+        }
+
+        $hash = [];
+        foreach ($value->metas as $meta) {
+            /* @var Meta $meta */
+            $name = $meta->getName();
+            $hash[$name] = [
+                'meta_name' => $name,
+                'meta_content' => $meta->getContent(),
+            ];
+        }
+
+        return $hash;
+    }
+
+    /**
+     * Converts a $value to a persistence value.
+     */
+    #[Override]
+    public function toPersistenceValue(SPIValue $value): FieldValue
+    {
+        return new FieldValue(
+            [
+                'data' => null,
+                'externalData' => $this->toHash($value),
+                'sortKey' => $this->getSortInfo($value),
+            ]
+        );
+    }
+
+    /**
+     * Converts a persistence $fieldValue to a Value.
+     */
+    #[Override]
+    public function fromPersistenceValue(FieldValue $fieldValue): Value
+    {
+        return $this->fromHash($fieldValue->externalData);
+    }
+
+    /**
+     * Returns if the given $value is considered empty by the field type.
+     */
+    #[Override]
+    public function isEmptyValue(SPIValue $value): bool
+    {
+        return !$value instanceof Value || [] === $value->metas;
+    }
+}

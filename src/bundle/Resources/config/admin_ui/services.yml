@@ -1,0 +1,31 @@
+services:
+
+    Masilia\Lib\IbexaSeo\FieldType\MetaFieldConverter\SeoMetadataFieldTypeRegistry:
+        autowire: true
+        arguments: [!tagged seometa.fieldtype]
+
+    # FIELD TYPE
+    Masilia\Lib\IbexaSeo\FieldType\Metas\Type:
+        parent: Ibexa\Core\FieldType\FieldType
+        autowire: true
+        tags:
+            - { name: ibexa.field_type, alias: novaseometas }
+
+    Masilia\Lib\IbexaSeo\FieldType\Metas\MasiliaSeoMetasType:
+        parent: Ibexa\Core\FieldType\FieldType
+        autowire: true
+        tags:
+            - { name: ibexa.field_type, alias: masilia_seo_metas }
+
+    Masilia\Lib\IbexaSeo\SeoMetas:
+        arguments:
+            - "@ibexa.config.resolver"
+        tags:
+            - { name: ibexa.admin_ui.config.provider, key: 'seoMetas' }
+
+    ibexa.adminui.novaseobundle.css:
+        parent: Ibexa\AdminUi\Component\LinkComponent
+        arguments:
+            $href: "/bundles/novaezseo/css/views/fields/edit/novaseometas.css"
+        tags:
+            - { name: ibexa.admin_ui.component, group: 'stylesheet-head' }

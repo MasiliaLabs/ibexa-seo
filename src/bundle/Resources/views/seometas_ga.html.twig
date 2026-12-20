@@ -1,0 +1,19 @@
+{# Google Analytics 4. The script of Universal Analytics (analytics.js) is gone: Google stopped it in 2023. #}
+{% set analytics = masilia_seo.analytics %}
+{% if analytics.id %}
+    {% if app.environment != "prod" %}
+    <!-- Google Analytics: {{ analytics.id }} (printed in prod only) -->
+    {% elseif not analytics.valid %}
+    <!-- Google Analytics: "{{ analytics.id }}" is not a measurement id of Google Analytics 4 (G-XXXXXXXXXX): nothing printed -->
+    {% elseif analytics.consent %}
+    {{ masilia_consent_script('ga4', {id: analytics.id}) }}
+    {% else %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ analytics.id }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '{{ analytics.id }}');
+    </script>
+    {% endif %}
+{% endif %}
