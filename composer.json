@@ -39,7 +39,7 @@
         "doctrine/orm": "^2.20 || ^3.0",
         "ibexa/admin-ui": "^5.0",
         "ibexa/content-forms": "^5.0.1",
-        "masilia/ibexa-admin-kit": "^1.0",
+        "masilia/ibexa-admin-kit": "^1.2",
         "ibexa/core": "^5.0",
         "ibexa/fieldtype-richtext": "^5.0",
         "symfony/config": "^7.4",
@@ -102,7 +102,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

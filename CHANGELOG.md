@@ -4,6 +4,11 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-20
+
+### Changed
+- The Import tab of the SEO page uses the `FileField` of `masilia/ibexa-admin-kit` (the admin's drop area: drag and drop or "Upload file", the chosen file with its size, a button to remove it) instead of the browser's bare file input; a file that is not `.txt` or `.csv` is refused with a message. Requires `masilia/ibexa-admin-kit` `^1.2` (it was `^1.0`).
+
 ## [0.1.1] - 2026-12-20
 
 ### Security
@@ -46,6 +51,7 @@ First release of the Masilia fork of [Novactive/NovaeZSEOBundle](https://github.
 - PHPStan reports nothing, without a baseline. Exceptions written down in `phpstan.neon.dist`, with the reason: `MetaNameSchema` builds on internal classes of the Ibexa name schema, the field type converter builds `FieldSettings`, and the Kaliop step is not analysed (its parent has untyped methods).
 - Not exercised against a real Ibexa host yet: the build of the admin page, the migration of `masilia_seo_site_settings` on MariaDB, the rendering of the real `seometas_head` template, and the integrations that need `masilia/ibexa-sites` 1.1.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.1.1...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.1.1...0.2.0
 [0.1.1]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/MasiliaLabs/ibexa-seo/releases/tag/0.1.0

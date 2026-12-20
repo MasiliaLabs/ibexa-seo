@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
-import { Alert, DataTable, ExternalLink, FormStack, Muted, Notice, Spinner } from '@masilia-admin-kit';
+import { Alert, DataTable, ExternalLink, FileField, FormStack, Muted, Notice, Spinner } from '@masilia-admin-kit';
 import { notify } from '@masilia-admin-kit/lib';
 import { Button } from '@masilia-admin-kit/ids';
 import type { Api } from './api';
@@ -46,10 +46,19 @@ export function ImportTab({ api }: { api: Api }): React.ReactElement {
     return (
         <FormStack wide>
             <Notice>{t('import.intro')}</Notice>
-            <div>
-                <label htmlFor="masilia-seo-import-file">{t('import.file')}</label>
-                <input id="masilia-seo-import-file" type="file" accept=".txt,.csv,text/plain" disabled={busy} onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
-            </div>
+            <FileField
+                label={t('import.file')}
+                file={file}
+                accept=".txt,.csv,text/plain"
+                dropText={t('import.drop')}
+                orText={t('import.or')}
+                buttonText={t('import.upload')}
+                removeText={t('import.remove')}
+                limitText={t('import.limit')}
+                disabled={busy}
+                onChange={(picked) => { setFile(picked); setError(null); }}
+                onReject={() => setError(t('import.rejected'))}
+            />
             {error !== null ? <Alert type="error" title={error} /> : null}
             <div><Button type="primary" disabled={busy || file === null} onClick={() => void run()}>{t('import.run')}</Button></div>
             {busy ? <p role="status"><Muted><Spinner label={t('ui.loading')} /> {t('ui.loading')}</Muted></p> : null}
