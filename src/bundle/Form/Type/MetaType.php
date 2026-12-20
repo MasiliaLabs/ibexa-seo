@@ -14,7 +14,6 @@ namespace Masilia\Bundle\IbexaSeo\Form\Type;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Contracts\IbexaSeo\FieldType\MetadataFormMapper;
-use Masilia\Contracts\IbexaSeo\Image\ImageMeta;
 use Masilia\Contracts\IbexaSeo\Meta;
 use Override;
 use Symfony\Component\Form\AbstractType;
@@ -29,6 +28,9 @@ use Symfony\Component\Validator\Constraints\NotBlank;
  */
 class MetaType extends AbstractType
 {
+    /** The names of the icons that the configuration of the Novactive bundle used (Font Awesome), and the ones of the Ibexa set they stand for. */
+    private const array LEGACY_ICONS = ['facebook-official' => 'facebook', 'twitter-square' => 'twitter'];
+
     /**
      * Constructor.
      */
@@ -53,7 +55,6 @@ class MetaType extends AbstractType
     {
         $config = [];
         $type = 'text';
-        $configuredType = null;
         $options = ['label' => ucfirst($builder->getName())];
 
         $novaEzseo = $this->configResolver->getParameter('fieldtype_metas', 'masilia_ibexa_seo');
@@ -63,21 +64,20 @@ class MetaType extends AbstractType
             if (isset($config['label']) && \is_string($config['label']) && '' !== $config['label']) {
                 $options['label'] = $config['label'];
             }
-            $configuredType = isset($config['type']) && \is_string($config['type']) ? $config['type'] : null;
-            $type = $configuredType ?? $type;
+            // The type is what the project writes (`type: select` for the robots, `type: image` for the images): text when it writes none.
+            $type = isset($config['type']) && \is_string($config['type']) ? $config['type'] : $type;
+            $icon = isset($config['icon']) && \is_string($config['icon']) && '' !== $config['icon'] ? $config['icon'] : null;
+            if (null !== $icon) {
+                // The script of the form draws it in front of the label (Ibexa's row prints the label itself): the id of an icon of the Ibexa set.
+                $options['label_attr'] = ['data-masilia-icon' => self::LEGACY_ICONS[$icon] ?? $icon];
+            }
             if ('select' === $type) {
                 $options = array_merge($options, $config['params']);
             }
         }
 
-        // A project that redefines `og:image` without a `type` (the usual way to change its label) still gets the picker: an image
-        // meta is found by its name, unless the configuration says another type.
-        if (null === $configuredType && ImageMeta::isImageName($builder->getName())) {
-            $type = ImageMeta::TYPE;
-        }
 
-        $constraints = $this->getConstraints($config);
-        $options['constraints'] = $constraints;
+        $options['constraints'] = $this->getConstraints($config);
 
         $builder
             ->add('name', HiddenType::class);

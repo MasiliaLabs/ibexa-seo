@@ -36,3 +36,20 @@ With an older version of one of them, keep `novaseometas` until you update it. T
 
 Nothing to change. The image metas (`og:image`, `twitter:image`) of the content edit form now have a picker; what is stored is the same address as before, and an address typed by hand is still valid. After the update run `php bin/console assets:install`, rebuild the admin (`php bin/console ibexa:encore:compile`) and clear the caches. To keep a text input for an image meta, write `type: text` in its `fieldtype_metas` entry.
 
+## From 0.4 to 0.5
+
+The image picker of the content edit form is declared by the type of the meta, like the robots select, no longer found by the name of the meta:
+
+```yaml
+masilia_ibexa_seo:
+    system:
+        default:
+            fieldtype_metas:
+                'og:image':
+                    label: 'Facebook - Image'
+                    type: image          # new: required for the picker
+                    icon: facebook       # an id of the Ibexa icon set (facebook-official / twitter-square are still understood)
+```
+
+`fieldtype_metas` replaces the defaults of the package, so every project that redefines `og:image` or `twitter:image` must add `type: image`; without it the meta is a text input. `ImageMeta::isImageName()` (contract) is removed. Rebuild the admin after the update (`assets:install`, `ibexa:encore:compile`) and clear the caches.
+

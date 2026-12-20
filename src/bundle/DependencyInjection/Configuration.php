@@ -41,7 +41,7 @@ class Configuration extends SAConfiguration
                             ->prototype('variable')->end()
                         ->end()
                         ->scalarNode('default_pattern')->end()
-                        ->scalarNode('icon')->end()
+                        ->scalarNode('icon')->info('The id of an icon of the Ibexa set drawn in front of the label in the content edit form (facebook, twitter, image, link, tags, robot, book...).')->end()
                         ->scalarNode('required')->end()
                         ->scalarNode('minLength')->end()
                         ->scalarNode('maxLength')->end()

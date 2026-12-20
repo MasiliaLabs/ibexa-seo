@@ -4,12 +4,18 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-20
+
 ### Changed
+- **The image picker is declared by `type: image`, no longer found by the name of the meta** (as `type: select` makes the robots a select). The defaults of the package declare it on `og:image` and `twitter:image`; a project that redefines these entries (`fieldtype_metas` replaces the defaults) must write `type: image` on them. `Masilia\Contracts\IbexaSeo\Image\ImageMeta::isImageName()` is removed. The image API answers only for the metas declared `type: image`. See UPGRADE.md.
 - The image picker no longer writes "No image: nothing will be shared" when the field is empty and no automatic image exists.
 
+### Added
+- **Icons of the Ibexa set in front of the label of each meta** in the content edit form: `icon:` of a meta in `fieldtype_metas` is now the id of an icon of the Ibexa set (`facebook`, `twitter`, `image`, `link`, `tags`, `robot`, `book`...). The Font Awesome names of the Novactive bundle (`facebook-official`, `twitter-square`) are still accepted and translated. `type: image` is an accepted meta type.
+
 ### Fixed
+- The picker of the image metas never appeared in 0.4.0: the configuration tree gave every meta `type: text` by default (and refused `image`). A meta has no type unless the project writes one.
 - The SEO page showed the untranslated key `ids.toggle.label.off` beside the *Anonymize IP addresses* switch: it now says On / Off (Activé / Désactivé in French).
-- The picker of the image metas never appeared: the configuration tree gave every meta `type: text` by default (and refused `image`), so a meta without a written `type` was never recognised by its name. A meta has no type unless the project writes one; `image` is now an accepted type.
 
 ## [0.4.0] - 2026-12-20
 
@@ -88,7 +94,8 @@ First release of the Masilia fork of [Novactive/NovaeZSEOBundle](https://github.
 - PHPStan reports nothing, without a baseline. Exceptions written down in `phpstan.neon.dist`, with the reason: `MetaNameSchema` builds on internal classes of the Ibexa name schema, the field type converter builds `FieldSettings`, and the Kaliop step is not analysed (its parent has untyped methods).
 - Not exercised against a real Ibexa host yet: the build of the admin page, the migration of `masilia_seo_site_settings` on MariaDB, the rendering of the real `seometas_head` template, and the integrations that need `masilia/ibexa-sites` 1.1.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.4.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.5.0...HEAD
+[0.5.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.2.1...0.3.0
 [0.2.1]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.2.0...0.2.1

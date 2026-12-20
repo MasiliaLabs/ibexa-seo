@@ -1,6 +1,6 @@
 import { openUdw, udwHost } from '@masilia-admin-kit/lib';
 
-import { contentId, hasSocialProportions, previewState, sizeText, withQuery } from './imageMeta';
+import { contentId, hasSocialProportions, iconHref, previewState, sizeText, withQuery } from './imageMeta';
 import type { ImageView, PreviewState } from './imageMeta';
 
 /**
@@ -216,8 +216,27 @@ function enhance(root: HTMLElement): void {
     render();
 }
 
+/** The icon of a meta (`icon:` of its configuration, an id of the Ibexa set) in front of its label: Ibexa prints the label itself. */
+function decorateLabels(scope: ParentNode): void {
+    const sample = document.querySelector('svg.ibexa-icon use')?.getAttribute('xlink:href') ?? document.querySelector('svg.ibexa-icon use')?.getAttribute('href');
+    scope.querySelectorAll<HTMLElement>('label[data-masilia-icon]').forEach((label) => {
+        const href = iconHref(sample, label.dataset.masiliaIcon ?? '');
+        if (href === null || label.querySelector('.masilia-seo-meta-label__icon') !== null) {
+            return;
+        }
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'ibexa-icon ibexa-icon--small masilia-seo-meta-label__icon');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', href);
+        use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', href);
+        svg.append(use);
+        label.prepend(svg);
+    });
+}
+
 function enhanceAll(scope: ParentNode = document): void {
     scope.querySelectorAll<HTMLElement>(SELECTOR).forEach(enhance);
+    decorateLabels(scope);
 }
 
 if (document.readyState === 'loading') {

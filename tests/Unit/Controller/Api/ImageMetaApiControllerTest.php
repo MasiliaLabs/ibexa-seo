@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\IbexaSeo\Tests\Unit\Controller\Api;
 
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Bundle\IbexaSeo\Controller\Api\ImageMetaApiController;
 use Masilia\Contracts\IbexaSeo\Image\ImageMetaResolver;
 use Masilia\Contracts\IbexaSeo\Image\ImageMetaView;
@@ -43,7 +44,15 @@ final class ImageMetaApiControllerTest extends TestCase
             }
         };
 
-        return new ImageMetaApiController($resolver, $permissions);
+        $config = $this->createStub(ConfigResolverInterface::class);
+        $config->method('getParameter')->willReturn([
+            'og:image' => ['type' => 'image'],
+            'twitter:image' => ['type' => 'image'],
+            'og:title' => ['type' => 'text'],
+            'cover' => [],
+        ]);
+
+        return new ImageMetaApiController($resolver, $permissions, $config);
     }
 
     public function testWithoutTheRightToEditContentBothEndpointsAreRefusedAndNothingIsRead(): void
@@ -99,6 +108,15 @@ final class ImageMetaApiControllerTest extends TestCase
         $response = $this->controller(true, $view)->automatic(new Request(['meta' => 'og:title']));
 
         self::assertSame(404, $response->getStatusCode());
+        self::assertSame([], $this->asked);
+    }
+
+    public function testAMetaWithoutTheImageTypeIsRefusedWhateverItsName(): void
+    {
+        $view = new ImageMetaView('/home.jpg', 'Home', null, null, ImageMetaView::SOURCE_ROOT);
+
+        self::assertSame(404, $this->controller(true, $view)->automatic(new Request(['meta' => 'cover']))->getStatusCode());
+        self::assertSame(404, $this->controller(true, $view)->automatic(new Request(['meta' => 'unknown']))->getStatusCode());
         self::assertSame([], $this->asked);
     }
 }
