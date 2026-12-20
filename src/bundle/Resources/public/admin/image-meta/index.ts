@@ -17,7 +17,6 @@ interface Labels {
     remove: string;
     automaticContent: string;
     automaticRoot: string;
-    none: string;
     noImage: string;
     recommended: string;
     unavailable: string;
@@ -32,7 +31,6 @@ function labelsOf(root: HTMLElement): Labels {
         remove: d.labelRemove ?? 'Remove',
         automaticContent: d.labelAutomaticContent ?? 'Automatic: the image of the content',
         automaticRoot: d.labelAutomaticRoot ?? 'Automatic: the image of the site',
-        none: d.labelNone ?? 'No image: nothing will be shared',
         noImage: d.labelNoImage ?? 'This content has no image',
         recommended: d.labelRecommended ?? '1200 × 630 recommended',
         unavailable: d.labelUnavailable ?? 'The media library is not available on this page',
@@ -173,8 +171,6 @@ function enhance(root: HTMLElement): void {
             }
         } else if (state.kind === 'manual') {
             line(state.url, 'masilia-seo-image-meta__line masilia-seo-image-meta__line--url');
-        } else if (state.kind === 'none') {
-            line(labels.none);
         }
 
         return text;

@@ -4,6 +4,9 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ## [Unreleased]
 
+### Changed
+- The image picker no longer writes "No image: nothing will be shared" when the field is empty and no automatic image exists.
+
 ### Fixed
 - The picker of the image metas never appeared: the configuration tree gave every meta `type: text` by default (and refused `image`), so a meta without a written `type` was never recognised by its name. A meta has no type unless the project writes one; `image` is now an accepted type.
 
@@ -11,7 +14,7 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ### Added
 - `ImageMetaResolver::forContent()` takes the edited content id as a third optional argument.
-- **The image metas of the content edit form have a picker**: `og:image`, `twitter:image` (and any meta named `image` or ending with `:image`, unless its `type` is written in the configuration) show the image instead of a text input to paste an address into. *Choose an image* opens the media library of the admin (its Universal Discovery Widget, images only), shows the thumbnail, the name and the size, warns when the proportions are not those of a social card (1200 × 630 recommended), and *Remove* empties the field. When the field is empty, the preview shows the image the page will use, marked *Automatic*: the one of the content being edited (the pattern of the meta), then the one of the root of the front site the content belongs to (what is saved on the root for this meta, then its pattern, as the page does). The stored value does not change (the address of the `social_network_image` variation), and an address typed before stays valid: it is shown with *Change* and *Remove*.
+- **The image metas of the content edit form have a picker**: `og:image`, `twitter:image` (and any meta named `image` or ending with `:image`, unless its `type` is written in the configuration) show the image instead of a text input to paste an address into. *Choose an image* opens the media library of the admin (its Universal Discovery Widget, images only), shows the thumbnail, the name and the size, warns when the proportions are not those of a social card (1200 × 630 recommended), and *Remove* empties the field. When the field is empty, the preview shows the image the page will use, marked *Automatic* (nothing is written when there is none): the one of the content being edited (the pattern of the meta), then the one of the root of the front site the content belongs to (what is saved on the root for this meta, then its pattern, as the page does). The stored value does not change (the address of the `social_network_image` variation), and an address typed before stays valid: it is shown with *Change* and *Remove*.
 
   Known limits: the *Automatic* preview reads the saved version of the content (not the unsaved form), in the main language of the admin siteaccess, and has no size; the per-content-type configuration of a meta is not considered. The address saved when an image is chosen is written with the host of the front site the content belongs to (needs `masilia/ibexa-sites`; without it, or for a content that does not exist yet, it is the address the admin builds, with the admin host).
 - `GET /seo/api/image-meta` and `GET /seo/api/image-meta/automatic` (the right to edit content; 404 for a content the user cannot read or that has no image), the contracts `Masilia\Contracts\IbexaSeo\Image\ImageMetaResolver`, `ImageMetaView` and `ImageMeta`, and the meta type `image` (`fieldtype_metas.<name>.type: image`, or `type: text` to keep a text input).
