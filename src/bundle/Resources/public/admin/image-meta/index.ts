@@ -210,6 +210,8 @@ function enhance(root: HTMLElement): void {
 
     // The input holds the address that is sent: it is drawn by the picker, so it is hidden once the picker works.
     input.hidden = true;
+    // A hidden control that is `required` and empty would block the submit of the form with no way to focus it.
+    input.required = false;
     input.addEventListener('input', () => {
         if (chosen !== null && chosen.url !== input.value.trim()) {
             chosen = null;

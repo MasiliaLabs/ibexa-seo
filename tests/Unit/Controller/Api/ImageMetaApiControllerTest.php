@@ -91,4 +91,14 @@ final class ImageMetaApiControllerTest extends TestCase
     {
         self::assertSame(404, $this->controller()->automatic(new Request(['editedContentId' => '30']))->getStatusCode());
     }
+
+    public function testOnlyAnImageMetaCanBeAskedFor(): void
+    {
+        $view = new ImageMetaView('/home.jpg', 'Home', null, null, ImageMetaView::SOURCE_ROOT);
+
+        $response = $this->controller(true, $view)->automatic(new Request(['meta' => 'og:title']));
+
+        self::assertSame(404, $response->getStatusCode());
+        self::assertSame([], $this->asked);
+    }
 }

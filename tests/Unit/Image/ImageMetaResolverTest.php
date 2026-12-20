@@ -18,6 +18,10 @@ use Ibexa\Core\FieldType\ImageAsset\Value as ImageAssetValue;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Core\Base\Exceptions\UnauthorizedException;
 use Ibexa\Core\FieldType\TextLine\Value as TextLineValue;
+use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
+use Ibexa\Core\MVC\Symfony\SiteAccess;
+use Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface;
+use Masilia\Contracts\IbexaSeo\FieldType\Value as MetasFieldValue;
 use Masilia\Contracts\IbexaSeo\Image\ImageMetaView;
 use Masilia\Contracts\IbexaSeo\Meta;
 use Masilia\Contracts\IbexaSeo\MetaResolver;
@@ -37,6 +41,18 @@ final class ImageMetaResolverTest extends TestCase
 
     private ?string $variationFails = null;
 
+    /** @var array<string, int> root location of each siteaccess ('admin' is the admin's root) */
+    private array $siteAccessRoots = [];
+
+    /** @var array<int, int> main location of each content, by content id */
+    private array $mainLocations = [];
+
+    /** @var array<int, string> path of each location, by location id */
+    private array $paths = [];
+
+    /** @var array<int, int> the content id behind a location id (the root content is 1 by default) */
+    private array $rootContentIds = [];
+
     private function content(int $id, string $name, array $fieldValues = []): Content
     {
         $fields = [];
@@ -48,7 +64,11 @@ final class ImageMetaResolverTest extends TestCase
         $content->method('getId')->willReturn($id);
         $content->method('getName')->willReturn($name);
         $content->method('getFields')->willReturn($fields);
-        $content->method('getVersionInfo')->willReturn($this->createStub(VersionInfo::class));
+        $info = $this->createStub(ContentInfo::class);
+        $info->method('getMainLocationId')->willReturn($this->mainLocations[$id] ?? null);
+        $version = $this->createStub(VersionInfo::class);
+        $version->method('getContentInfo')->willReturn($info);
+        $content->method('getVersionInfo')->willReturn($version);
 
         return $this->contents[$id] = $content;
     }
@@ -76,7 +96,8 @@ final class ImageMetaResolverTest extends TestCase
         $locations = $this->createStub(LocationService::class);
         $locations->method('loadLocation')->willReturnCallback(function (int $id): Location {
             $location = $this->createStub(Location::class);
-            $location->method('getContent')->willReturn($this->contents[1] ?? throw new NotFoundException('location', (string) $id));
+            $location->method('getPathString')->willReturn($this->paths[$id] ?? '/1/'.$id.'/');
+            $location->method('getContent')->willReturn($this->contents[$this->rootContentIds[$id] ?? 1] ?? throw new NotFoundException('location', (string) $id));
 
             return $location;
         });
@@ -101,13 +122,16 @@ final class ImageMetaResolverTest extends TestCase
         });
 
         $config = $this->createStub(ConfigResolverInterface::class);
-        $config->method('getParameter')->willReturnCallback(static fn (string $name) => match ($name) {
+        $config->method('getParameter')->willReturnCallback(fn (string $name, ?string $namespace = null, ?string $scope = null) => match ($name) {
             'fieldtype_metas' => ['og:image' => ['default_pattern' => '<image|picture>']],
-            'content.tree_root.location_id' => self::ROOT_LOCATION,
+            'content.tree_root.location_id' => null === $scope ? self::ROOT_LOCATION : ($this->siteAccessRoots[$scope] ?? null),
             default => null,
         });
 
-        return new ImageMetaResolver($contents, $locations, $variations, $metaResolver, $config);
+        $siteAccesses = $this->createStub(SiteAccessServiceInterface::class);
+        $siteAccesses->method('getAll')->willReturn(array_map(static fn (string $name): SiteAccess => new SiteAccess($name), array_keys($this->siteAccessRoots)));
+
+        return new ImageMetaResolver($contents, $locations, $variations, $metaResolver, $config, $siteAccesses);
     }
 
     public function testTheImageOfAChosenContentIsGivenAsTheVariationForSocialNetworks(): void
@@ -206,5 +230,39 @@ final class ImageMetaResolverTest extends TestCase
         $this->resolved = [1 => '/var/site/storage/images/home.jpg'];
 
         self::assertNull($this->resolver()->automaticFor(null, 'og:title'));
+    }
+
+    public function testTheRootIsTheOneOfTheFrontSiteTheContentBelongsToNotTheAdminOne(): void
+    {
+        // The admin's root is location 2; the content lives under the root of the site "africa" (location 50, content 5).
+        $this->siteAccessRoots = ['admin' => 2, 'site' => 2, 'africa' => 50];
+        $this->content(1, 'Imal home');
+        $this->content(5, 'Africa home');
+        $this->mainLocations = [30 => 77];
+        $this->content(30, 'Article', []);
+        $this->paths = [77 => '/1/2/50/77/'];
+        $this->rootContentIds = [50 => 5];
+        $this->resolved = [1 => '/var/imal.jpg', 5 => '/var/africa.jpg'];
+
+        $view = $this->resolver()->automaticFor(30);
+
+        self::assertSame('Africa home', $view?->name);
+        self::assertSame('/var/africa.jpg', $view->url);
+    }
+
+    public function testWhatIsSavedOnTheRootForTheMetaWinsOverItsPattern(): void
+    {
+        $this->content(1, 'Home', ['seo' => new MetasFieldValue([(new Meta('og:image'))->setContent('https://example.org/var/chosen.jpg')])]);
+        $this->content(30, 'Article');
+        $this->resolved = [1 => '/var/pattern.jpg'];
+
+        self::assertSame('https://example.org/var/chosen.jpg', $this->resolver()->automaticFor(30)?->url);
+    }
+
+    public function testAnAssetThatPointsToAnAssetIsNotFollowedForever(): void
+    {
+        $this->content(10, 'Loop', ['a' => new ImageAssetValue(10)]);
+
+        self::assertNull($this->resolver()->forContent(10));
     }
 }

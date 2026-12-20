@@ -89,6 +89,7 @@ services:
         arguments:
             $variations: '@ibexa.image_alias.imagine.alias_generator'
             $metaResolver: '@Masilia\Lib\IbexaSeo\MetaNameSchema'
+            $siteAccesses: '@Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface'
 
     Masilia\Contracts\IbexaSeo\Image\ImageMetaResolver: '@Masilia\Lib\IbexaSeo\Image\ImageMetaResolver'
 

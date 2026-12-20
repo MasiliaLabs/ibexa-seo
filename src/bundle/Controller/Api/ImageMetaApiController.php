@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaSeo\Controller\Api;
 
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
+use Masilia\Contracts\IbexaSeo\Image\ImageMeta;
 use Masilia\Contracts\IbexaSeo\Image\ImageMetaResolver;
 use Masilia\Contracts\IbexaSeo\Image\ImageMetaView;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -49,6 +50,9 @@ final readonly class ImageMetaApiController
         // A content that does not exist yet has no id: only the root content of the site can answer.
         $query = $request->query->all();
         $metaName = \is_string($query['meta'] ?? null) && '' !== $query['meta'] ? $query['meta'] : 'og:image';
+        if (!ImageMeta::isImageName($metaName)) {
+            return new JsonResponse(['message' => 'Not an image meta.'], 404);
+        }
         $view = $this->resolver->automaticFor($this->id($query['editedContentId'] ?? null), $metaName);
 
         return $this->answer($view);

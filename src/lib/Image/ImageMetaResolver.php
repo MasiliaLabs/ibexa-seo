@@ -15,6 +15,8 @@ use Ibexa\Contracts\Core\Variation\Values\ImageVariation;
 use Ibexa\Contracts\Core\Variation\VariationHandler;
 use Ibexa\Core\FieldType\Image\Value as ImageValue;
 use Ibexa\Core\FieldType\ImageAsset\Value as ImageAssetValue;
+use Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface;
+use Masilia\Contracts\IbexaSeo\FieldType\Value as MetasFieldValue;
 use Masilia\Contracts\IbexaSeo\Image\ImageMetaResolver as ImageMetaResolverContract;
 use Masilia\Contracts\IbexaSeo\Image\ImageMetaView;
 use Masilia\Contracts\IbexaSeo\Meta;
@@ -32,6 +34,7 @@ final readonly class ImageMetaResolver implements ImageMetaResolverContract
         private VariationHandler $variations,
         private MetaResolver $metaResolver,
         private ConfigResolverInterface $configResolver,
+        private ?SiteAccessServiceInterface $siteAccesses = null,
     ) {
     }
 
@@ -52,12 +55,13 @@ final readonly class ImageMetaResolver implements ImageMetaResolverContract
             }
         }
 
-        $root = $this->rootContent();
+        $root = $this->rootContent($edited);
         if (null === $root || $root->getId() === $edited?->getId()) {
             return null;
         }
 
-        return $this->resolvedBy($root, $metaName, ImageMetaView::SOURCE_ROOT);
+        // As the page does: what is saved on the root for this meta, then the pattern.
+        return $this->storedBy($root, $metaName) ?? $this->resolvedBy($root, $metaName, ImageMetaView::SOURCE_ROOT);
     }
 
     /** What the pattern of the meta gives on this content, as the display of the metas resolves it. */
@@ -85,13 +89,31 @@ final readonly class ImageMetaResolver implements ImageMetaResolverContract
         return new ImageMetaView($url, $content->getName() ?? '', null, null, $source);
     }
 
-    private function viewOf(Content $content, string $variation, string $source): ?ImageMetaView
+    /** The address saved on the root content for this meta (the field the editors filled in), when there is one. */
+    private function storedBy(Content $root, string $metaName): ?ImageMetaView
+    {
+        foreach ($root->getFields() as $field) {
+            $value = $field->value;
+            if (!$value instanceof MetasFieldValue || !$value->nameExists($metaName)) {
+                continue;
+            }
+            $url = trim($value->metas[$metaName]->getContent());
+            if ('' !== $url && (str_starts_with($url, '/') || str_starts_with($url, 'http'))) {
+                return new ImageMetaView($url, $root->getName() ?? '', null, null, ImageMetaView::SOURCE_ROOT);
+            }
+        }
+
+        return null;
+    }
+
+    private function viewOf(Content $content, string $variation, string $source, bool $followAssets = true): ?ImageMetaView
     {
         foreach ($content->getFields() as $field) {
             $value = $field->value;
             if ($value instanceof ImageAssetValue && null !== $value->destinationContentId) {
-                $target = $this->load((int) $value->destinationContentId);
-                $found = null === $target ? null : $this->viewOf($target, $variation, $source);
+                // One level only: an asset that points to an asset (or to itself) is not followed.
+                $target = $followAssets ? $this->load((int) $value->destinationContentId) : null;
+                $found = null === $target ? null : $this->viewOf($target, $variation, $source, false);
                 if (null !== $found) {
                     return $found;
                 }
@@ -134,13 +156,52 @@ final readonly class ImageMetaResolver implements ImageMetaResolverContract
         }
     }
 
-    private function rootContent(): ?Content
+    /**
+     * The root content of the front site the edited content belongs to: in the admin `content.tree_root.location_id` is the root of the
+     * admin siteaccess, so the roots of the siteaccesses are looked for among the ancestors of the content.
+     */
+    private function rootContent(?Content $edited): ?Content
     {
-        $rootLocationId = $this->configResolver->getParameter('content.tree_root.location_id');
+        $rootLocationId = $this->siteRootOf($edited) ?? $this->configResolver->getParameter('content.tree_root.location_id');
         try {
             return $this->locationService->loadLocation($rootLocationId)->getContent();
         } catch (NotFoundException|UnauthorizedException) {
             return null;
         }
+    }
+
+    private function siteRootOf(?Content $edited): ?int
+    {
+        $mainLocationId = $edited?->getVersionInfo()->getContentInfo()->getMainLocationId();
+        if (null === $this->siteAccesses || null === $mainLocationId) {
+            return null;
+        }
+
+        $roots = [];
+        foreach ($this->siteAccesses->getAll() as $siteAccess) {
+            try {
+                $id = $this->configResolver->getParameter('content.tree_root.location_id', null, $siteAccess->name);
+            } catch (Throwable) {
+                continue;
+            }
+            if (is_numeric($id) && (int) $id > 1) {
+                $roots[(int) $id] = true;
+            }
+        }
+
+        try {
+            $path = $this->locationService->loadLocation($mainLocationId)->getPathString();
+        } catch (NotFoundException|UnauthorizedException) {
+            return null;
+        }
+
+        // The deepest ancestor (or the content itself) that is the root of a siteaccess.
+        foreach (array_reverse(array_map(intval(...), explode('/', $path))) as $locationId) {
+            if (isset($roots[$locationId])) {
+                return $locationId;
+            }
+        }
+
+        return null;
     }
 }

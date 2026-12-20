@@ -14,7 +14,7 @@ export interface ImageView {
 }
 
 export type PreviewState =
-    /** The editor chose an image in the media library (or the page just loaded with one chosen) */
+    /** The editor chose an image in the media library during this visit */
     | { kind: 'chosen'; view: ImageView }
     /** An address is in the field and nothing says where it comes from (typed by hand, or chosen before this picker) */
     | { kind: 'manual'; url: string }
