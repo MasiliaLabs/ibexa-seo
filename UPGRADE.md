@@ -32,3 +32,7 @@ php bin/console cache:clear && php bin/console cache:pool:clear <your persistenc
 
 With an older version of one of them, keep `novaseometas` until you update it. The models `page` and `home_page` of ibexa-blocks stay on `novaseometas` on purpose: `model:install` only adds the fields that are missing, so a project already moved is left alone.
 
+## From 0.3 to 0.4
+
+Nothing to change. The image metas (`og:image`, `twitter:image`) of the content edit form now have a picker; what is stored is the same address as before, and an address typed by hand is still valid. After the update run `php bin/console assets:install`, rebuild the admin (`php bin/console ibexa:encore:compile`) and clear the caches. To keep a text input for an image meta, write `type: text` in its `fieldtype_metas` entry.
+

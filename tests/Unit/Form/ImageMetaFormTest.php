@@ -105,4 +105,19 @@ final class ImageMetaFormTest extends TestCase
         // The script opens the admin's widget with this configuration (the images of the media library, one at a time).
         self::assertStringContainsString("ibexa_udw_config('image_asset', {})", $theme);
     }
+
+    public function testEveryMessageOfTheThemeIsTranslatedInEnglishAndFrench(): void
+    {
+        $theme = (string) file_get_contents(__DIR__.'/../../../src/bundle/Resources/views/form/image_meta.html.twig');
+        preg_match_all("/'(image_meta\\.[a-z_]+)'\\|trans\\(\\{\\}, 'masilia_ibexa_seo'\\)/", $theme, $found);
+
+        self::assertNotSame([], $found[1]);
+        foreach (['en', 'fr'] as $locale) {
+            $messages = Yaml::parseFile(__DIR__.'/../../../src/bundle/Resources/translations/masilia_ibexa_seo.'.$locale.'.yml');
+            foreach ($found[1] as $key) {
+                self::assertArrayHasKey($key, $messages, $locale);
+                self::assertNotSame('', $messages[$key], $locale.' '.$key);
+            }
+        }
+    }
 }
