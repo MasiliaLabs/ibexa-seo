@@ -51,5 +51,5 @@ masilia_ibexa_seo:
                     icon: facebook       # an id of the Ibexa icon set (facebook-official / twitter-square are still understood)
 ```
 
-`fieldtype_metas` replaces the defaults of the package, so every project that redefines `og:image` or `twitter:image` must add `type: image`; without it the meta is a text input. `ImageMeta::isImageName()` (contract) is removed. Rebuild the admin after the update (`assets:install`, `ibexa:encore:compile`) and clear the caches.
+`fieldtype_metas` replaces the defaults of the package (copy the whole list from your configuration, add `type: image` to the two entries, do not keep only the example above), so every project that redefines `og:image` or `twitter:image` must add `type: image`; without it the meta is a text input, and the image API (`/seo/api/image-meta*`) answers 404 for it. `ImageMeta::isImageName()` (contract) is removed. Rebuild the admin after the update (`assets:install`, `ibexa:encore:compile`) and clear the caches.
 

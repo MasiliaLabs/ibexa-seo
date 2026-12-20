@@ -76,7 +76,6 @@ class MetaType extends AbstractType
             }
         }
 
-
         $options['constraints'] = $this->getConstraints($config);
 
         $builder

@@ -218,7 +218,9 @@ function enhance(root: HTMLElement): void {
 
 /** The icon of a meta (`icon:` of its configuration, an id of the Ibexa set) in front of its label: Ibexa prints the label itself. */
 function decorateLabels(scope: ParentNode): void {
-    const sample = document.querySelector('svg.ibexa-icon use')?.getAttribute('xlink:href') ?? document.querySelector('svg.ibexa-icon use')?.getAttribute('href');
+    // An icon of the sprite of the Ibexa set (not of a third-party sprite): its address gives the one of the others.
+    const use = document.querySelector('svg.ibexa-icon use[*|href*="all-icons.svg"]');
+    const sample = use?.getAttribute('xlink:href') ?? use?.getAttribute('href');
     scope.querySelectorAll<HTMLElement>('label[data-masilia-icon]').forEach((label) => {
         const href = iconHref(sample, label.dataset.masiliaIcon ?? '');
         if (href === null || label.querySelector('.masilia-seo-meta-label__icon') !== null) {

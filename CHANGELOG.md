@@ -7,7 +7,7 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 ## [0.5.0] - 2026-12-20
 
 ### Changed
-- **The image picker is declared by `type: image`, no longer found by the name of the meta** (as `type: select` makes the robots a select). The defaults of the package declare it on `og:image` and `twitter:image`; a project that redefines these entries (`fieldtype_metas` replaces the defaults) must write `type: image` on them. `Masilia\Contracts\IbexaSeo\Image\ImageMeta::isImageName()` is removed. The image API answers only for the metas declared `type: image`. See UPGRADE.md.
+- **Breaking:** the image picker is declared by `type: image`, no longer found by the name of the meta (as `type: select` makes the robots a select). The defaults of the package declare it on `og:image` and `twitter:image`; a project that redefines these entries (`fieldtype_metas` replaces the defaults) must write `type: image` on them. `Masilia\Contracts\IbexaSeo\Image\ImageMeta::isImageName()` is removed. The image API answers only for the metas declared `type: image`. See UPGRADE.md.
 - The image picker no longer writes "No image: nothing will be shared" when the field is empty and no automatic image exists.
 
 ### Added
