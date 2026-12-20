@@ -35,7 +35,7 @@ final readonly class ImageMetaApiController
         }
 
         $contentId = $this->id($request->query->all()['contentId'] ?? null);
-        $view = null === $contentId ? null : $this->resolver->forContent($contentId);
+        $view = null === $contentId ? null : $this->resolver->forContent($contentId, ImageMetaResolver::DEFAULT_VARIATION, $this->id($request->query->all()['editedContentId'] ?? null));
 
         return $this->answer($view);
     }

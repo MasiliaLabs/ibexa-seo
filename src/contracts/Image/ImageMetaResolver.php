@@ -12,9 +12,11 @@ interface ImageMetaResolver
     /**
      * The image of a content the editor chose (an image content, or any content with an image field), as a variation.
      *
+     * @param int|null $editedContentId The content being edited: the address is written with the host of the front site it belongs to, when known
+     *
      * @return ImageMetaView|null Null when the content cannot be read by the current user, does not exist, or has no image
      */
-    public function forContent(int $contentId, string $variation = self::DEFAULT_VARIATION): ?ImageMetaView;
+    public function forContent(int $contentId, string $variation = self::DEFAULT_VARIATION, ?int $editedContentId = null): ?ImageMetaView;
 
     /**
      * The image the page uses when the meta stays empty: what the pattern of the meta gives on the content being edited, then

@@ -20,6 +20,7 @@ use Masilia\Contracts\IbexaSeo\FieldType\Value as MetasFieldValue;
 use Masilia\Contracts\IbexaSeo\Image\ImageMetaResolver as ImageMetaResolverContract;
 use Masilia\Contracts\IbexaSeo\Image\ImageMetaView;
 use Masilia\Contracts\IbexaSeo\Meta;
+use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\Contracts\IbexaSeo\MetaResolver;
 use Throwable;
 
@@ -35,14 +36,45 @@ final readonly class ImageMetaResolver implements ImageMetaResolverContract
         private MetaResolver $metaResolver,
         private ConfigResolverInterface $configResolver,
         private ?SiteAccessServiceInterface $siteAccesses = null,
+        private ?SiteRegistry $sites = null,
     ) {
     }
 
-    public function forContent(int $contentId, string $variation = self::DEFAULT_VARIATION): ?ImageMetaView
+    public function forContent(int $contentId, string $variation = self::DEFAULT_VARIATION, ?int $editedContentId = null): ?ImageMetaView
     {
         $content = $this->load($contentId);
+        $view = null === $content ? null : $this->viewOf($content, $variation, ImageMetaView::SOURCE_OWN);
+        if (null === $view) {
+            return null;
+        }
 
-        return null === $content ? null : $this->viewOf($content, $variation, ImageMetaView::SOURCE_OWN);
+        // The admin builds the address with its own host: the page is served by the front site, so the address is written with that one.
+        $origin = $this->frontOrigin(null === $editedContentId ? null : $this->load($editedContentId));
+        if (null === $origin) {
+            return $view;
+        }
+        $path = (string) parse_url($view->url, \PHP_URL_PATH);
+        $query = parse_url($view->url, \PHP_URL_QUERY);
+        $path = '/'.ltrim($path, '/');
+
+        return new ImageMetaView($origin.$path.(\is_string($query) && '' !== $query ? '?'.$query : ''), $view->name, $view->width, $view->height, $view->source);
+    }
+
+    /** "https://host" of the front site the content belongs to, when the registry of sites knows it. */
+    private function frontOrigin(?Content $edited): ?string
+    {
+        $name = $this->siteRootOf($edited)[1] ?? null;
+        if (null === $name || null === $this->sites) {
+            return null;
+        }
+        foreach ($this->sites->list() as $site) {
+            $definition = $site->siteaccess($name);
+            if (null !== $definition) {
+                return 'https://'.$definition->host;
+            }
+        }
+
+        return null;
     }
 
     public function automaticFor(?int $editedContentId, string $metaName = 'og:image'): ?ImageMetaView
@@ -162,7 +194,7 @@ final readonly class ImageMetaResolver implements ImageMetaResolverContract
      */
     private function rootContent(?Content $edited): ?Content
     {
-        $rootLocationId = $this->siteRootOf($edited) ?? $this->configResolver->getParameter('content.tree_root.location_id');
+        $rootLocationId = ($this->siteRootOf($edited)[0] ?? null) ?? $this->configResolver->getParameter('content.tree_root.location_id');
         try {
             return $this->locationService->loadLocation($rootLocationId)->getContent();
         } catch (NotFoundException|UnauthorizedException) {
@@ -170,7 +202,8 @@ final readonly class ImageMetaResolver implements ImageMetaResolverContract
         }
     }
 
-    private function siteRootOf(?Content $edited): ?int
+    /** @return array{int, string}|null the location id of the root of the front site, and the name of its siteaccess */
+    private function siteRootOf(?Content $edited): ?array
     {
         $mainLocationId = $edited?->getVersionInfo()->getContentInfo()->getMainLocationId();
         if (null === $this->siteAccesses || null === $mainLocationId) {
@@ -185,7 +218,7 @@ final readonly class ImageMetaResolver implements ImageMetaResolverContract
                 continue;
             }
             if (is_numeric($id) && (int) $id > 1) {
-                $roots[(int) $id] = true;
+                $roots[(int) $id] = $siteAccess->name;
             }
         }
 
@@ -198,7 +231,7 @@ final readonly class ImageMetaResolver implements ImageMetaResolverContract
         // The deepest ancestor (or the content itself) that is the root of a siteaccess.
         foreach (array_reverse(array_map(intval(...), explode('/', $path))) as $locationId) {
             if (isset($roots[$locationId])) {
-                return $locationId;
+                return [$locationId, $roots[$locationId]];
             }
         }
 

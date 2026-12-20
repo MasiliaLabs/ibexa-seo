@@ -106,7 +106,7 @@ function enhance(root: HTMLElement): void {
 
     const take = (id: number): void => {
         message = '';
-        void getJson(withQuery(root.dataset.chosenUrl ?? '', { contentId: id })).then((view) => {
+        void getJson(withQuery(root.dataset.chosenUrl ?? '', { contentId: id, editedContentId: editedId })).then((view) => {
             if (view === null) {
                 message = labels.noImage;
             } else {

@@ -23,6 +23,10 @@ use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface;
 use Masilia\Contracts\IbexaSeo\FieldType\Value as MetasFieldValue;
 use Masilia\Contracts\IbexaSeo\Image\ImageMetaView;
+use Masilia\Contracts\IbexaSites\Site;
+use Masilia\Contracts\IbexaSites\SiteAccessDefinition;
+use Masilia\Contracts\IbexaSites\SiteRegistry;
+use Masilia\Contracts\IbexaSites\SiteStatus;
 use Masilia\Contracts\IbexaSeo\Meta;
 use Masilia\Contracts\IbexaSeo\MetaResolver;
 use Masilia\Lib\IbexaSeo\Image\ImageMetaResolver;
@@ -78,6 +82,15 @@ final class ImageMetaResolverTest extends TestCase
         return new ImageValue(['id' => $uri, 'fileName' => 'a.jpg', 'uri' => $uri, 'fileSize' => 1]);
     }
 
+    private function registry(): SiteRegistry
+    {
+        $site = new Site('africa_group', 'Africa', SiteStatus::Active, 50, 'africa', [new SiteAccessDefinition('africa', ['eng-GB'], 'africa.example.org')]);
+        $registry = $this->createStub(SiteRegistry::class);
+        $registry->method('list')->willReturn([$site]);
+
+        return $registry;
+    }
+
     private function resolver(): ImageMetaResolver
     {
         $contents = $this->createStub(ContentService::class);
@@ -131,7 +144,7 @@ final class ImageMetaResolverTest extends TestCase
         $siteAccesses = $this->createStub(SiteAccessServiceInterface::class);
         $siteAccesses->method('getAll')->willReturn(array_map(static fn (string $name): SiteAccess => new SiteAccess($name), array_keys($this->siteAccessRoots)));
 
-        return new ImageMetaResolver($contents, $locations, $variations, $metaResolver, $config, $siteAccesses);
+        return new ImageMetaResolver($contents, $locations, $variations, $metaResolver, $config, $siteAccesses, $this->registry());
     }
 
     public function testTheImageOfAChosenContentIsGivenAsTheVariationForSocialNetworks(): void
@@ -264,5 +277,19 @@ final class ImageMetaResolverTest extends TestCase
         $this->content(10, 'Loop', ['a' => new ImageAssetValue(10)]);
 
         self::assertNull($this->resolver()->forContent(10));
+    }
+
+    public function testTheChosenImageIsWrittenWithTheHostOfTheFrontSiteNotTheAdminOne(): void
+    {
+        $this->siteAccessRoots = ['admin' => 2, 'africa' => 50];
+        $this->mainLocations = [30 => 77];
+        $this->paths = [77 => '/1/2/50/77/'];
+        $this->content(1, 'Home');
+        $this->content(30, 'Article');
+        $this->content(10, 'Logo', ['image' => $this->image('var/storage/images/logo.png')]);
+
+        self::assertSame('https://africa.example.org/var/social_network_image/logo.png', $this->resolver()->forContent(10, 'social_network_image', 30)?->url);
+        // Without the edited content (or outside a known site) the address stays as the admin built it.
+        self::assertSame('/var/social_network_image/logo.png', $this->resolver()->forContent(10)?->url);
     }
 }

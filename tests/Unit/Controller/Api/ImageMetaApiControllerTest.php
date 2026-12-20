@@ -28,7 +28,7 @@ final class ImageMetaApiControllerTest extends TestCase
             {
             }
 
-            public function forContent(int $contentId, string $variation = self::DEFAULT_VARIATION): ?ImageMetaView
+            public function forContent(int $contentId, string $variation = self::DEFAULT_VARIATION, ?int $editedContentId = null): ?ImageMetaView
             {
                 $this->asked[] = ['chosen', $contentId];
 

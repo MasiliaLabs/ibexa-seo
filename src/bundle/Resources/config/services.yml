@@ -90,6 +90,7 @@ services:
             $variations: '@ibexa.image_alias.imagine.alias_generator'
             $metaResolver: '@Masilia\Lib\IbexaSeo\MetaNameSchema'
             $siteAccesses: '@Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface'
+            $sites: '@?Masilia\Contracts\IbexaSites\SiteRegistry'
 
     Masilia\Contracts\IbexaSeo\Image\ImageMetaResolver: '@Masilia\Lib\IbexaSeo\Image\ImageMetaResolver'
 
