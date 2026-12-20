@@ -4,3 +4,10 @@ system:
             -
                 template: "@MasiliaIbexaSeo/fields/novaseometas_admin.html.twig"
                 priority: 10
+        admin_ui_forms:
+            content_edit:
+                # The theme of the content edit form that draws the picker of the image metas (og:image, twitter:image).
+                form_templates:
+                    -
+                        template: "@MasiliaIbexaSeo/form/image_meta.html.twig"
+                        priority: 10
