@@ -14,6 +14,7 @@ namespace Masilia\Bundle\IbexaSeo\Form\Type;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Contracts\IbexaSeo\FieldType\MetadataFormMapper;
+use Masilia\Contracts\IbexaSeo\Image\ImageMeta;
 use Masilia\Contracts\IbexaSeo\Meta;
 use Override;
 use Symfony\Component\Form\AbstractType;
@@ -52,6 +53,7 @@ class MetaType extends AbstractType
     {
         $config = [];
         $type = 'text';
+        $configuredType = null;
         $options = ['label' => ucfirst($builder->getName())];
 
         $novaEzseo = $this->configResolver->getParameter('fieldtype_metas', 'masilia_ibexa_seo');
@@ -61,10 +63,17 @@ class MetaType extends AbstractType
             if (isset($config['label']) && \is_string($config['label']) && '' !== $config['label']) {
                 $options['label'] = $config['label'];
             }
-            $type = $config['type'] ?? $type;
+            $configuredType = isset($config['type']) && \is_string($config['type']) ? $config['type'] : null;
+            $type = $configuredType ?? $type;
             if ('select' === $type) {
                 $options = array_merge($options, $config['params']);
             }
+        }
+
+        // A project that redefines `og:image` without a `type` (the usual way to change its label) still gets the picker: an image
+        // meta is found by its name, unless the configuration says another type.
+        if (null === $configuredType && ImageMeta::isImageName($builder->getName())) {
+            $type = ImageMeta::TYPE;
         }
 
         $constraints = $this->getConstraints($config);

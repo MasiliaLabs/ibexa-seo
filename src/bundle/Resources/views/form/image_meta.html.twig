@@ -1,0 +1,29 @@
+{#
+    The input of an image meta (og:image, twitter:image) as the content edit form draws it: the text input that holds the address
+    of the image stays (it is what is sent), the script of the form (image-meta) adds the picker and the preview around it.
+    Without the script the field is the plain input.
+#}
+{% use 'form_div_layout.html.twig' %}
+
+{% block masilia_seo_image_meta_widget %}
+    {%- set contentId = app.request.attributes.get('contentId') -%}
+    <div class="masilia-seo-image-meta"
+         data-masilia-seo-image-meta-field
+         data-meta="{{ attr['data-masilia-seo-image-meta']|default('') }}"
+         data-chosen-url="{{ path('masilia_seo_api_image_meta') }}"
+         data-automatic-url="{{ path('masilia_seo_api_image_meta_automatic') }}"
+         data-edited-content-id="{{ contentId is same as(null) ? '' : contentId }}"
+         data-udw-config="{{ ibexa_udw_config('image_asset', {}) }}"
+         data-label-choose="{{ 'image_meta.choose'|trans({}, 'masilia_ibexa_seo') }}"
+         data-label-change="{{ 'image_meta.change'|trans({}, 'masilia_ibexa_seo') }}"
+         data-label-remove="{{ 'image_meta.remove'|trans({}, 'masilia_ibexa_seo') }}"
+         data-label-automatic-content="{{ 'image_meta.automatic_content'|trans({}, 'masilia_ibexa_seo') }}"
+         data-label-automatic-root="{{ 'image_meta.automatic_root'|trans({}, 'masilia_ibexa_seo') }}"
+         data-label-no-image="{{ 'image_meta.no_image'|trans({}, 'masilia_ibexa_seo') }}"
+         data-label-none="{{ 'image_meta.none'|trans({}, 'masilia_ibexa_seo') }}"
+         data-label-recommended="{{ 'image_meta.recommended'|trans({}, 'masilia_ibexa_seo') }}"
+         data-label-unavailable="{{ 'image_meta.unavailable'|trans({}, 'masilia_ibexa_seo') }}">
+        {{- block('form_widget_simple') -}}
+        <div class="masilia-seo-image-meta__preview" data-role="preview"></div>
+    </div>
+{% endblock %}

@@ -4,6 +4,16 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-20
+
+### Added
+- `ImageMetaResolver::forContent()` takes the edited content id as a third optional argument.
+- **The image metas of the content edit form have a picker**: `og:image`, `twitter:image` (and any meta named `image` or ending with `:image`, unless its `type` is written in the configuration) show the image instead of a text input to paste an address into. *Choose an image* opens the media library of the admin (its Universal Discovery Widget, images only), shows the thumbnail, the name and the size, warns when the proportions are not those of a social card (1200 × 630 recommended), and *Remove* empties the field. When the field is empty, the preview shows the image the page will use, marked *Automatic*: the one of the content being edited (the pattern of the meta), then the one of the root of the front site the content belongs to (what is saved on the root for this meta, then its pattern, as the page does). The stored value does not change (the address of the `social_network_image` variation), and an address typed before stays valid: it is shown with *Change* and *Remove*.
+
+  Known limits: the *Automatic* preview reads the saved version of the content (not the unsaved form), in the main language of the admin siteaccess, and has no size; the per-content-type configuration of a meta is not considered. The address saved when an image is chosen is written with the host of the front site the content belongs to (needs `masilia/ibexa-sites`; without it, or for a content that does not exist yet, it is the address the admin builds, with the admin host).
+- `GET /seo/api/image-meta` and `GET /seo/api/image-meta/automatic` (the right to edit content; 404 for a content the user cannot read or that has no image), the contracts `Masilia\Contracts\IbexaSeo\Image\ImageMetaResolver`, `ImageMetaView` and `ImageMeta`, and the meta type `image` (`fieldtype_metas.<name>.type: image`, or `type: text` to keep a text input).
+- Messages in the domain `masilia_ibexa_seo` (`image_meta.*`), in English and French.
+
 ## [0.3.0] - 2026-12-20
 
 ### Added
@@ -71,7 +81,8 @@ First release of the Masilia fork of [Novactive/NovaeZSEOBundle](https://github.
 - PHPStan reports nothing, without a baseline. Exceptions written down in `phpstan.neon.dist`, with the reason: `MetaNameSchema` builds on internal classes of the Ibexa name schema, the field type converter builds `FieldSettings`, and the Kaliop step is not analysed (its parent has untyped methods).
 - Not exercised against a real Ibexa host yet: the build of the admin page, the migration of `masilia_seo_site_settings` on MariaDB, the rendering of the real `seometas_head` template, and the integrations that need `masilia/ibexa-sites` 1.1.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.3.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.4.0...HEAD
+[0.4.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.2.1...0.3.0
 [0.2.1]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.1.1...0.2.0
