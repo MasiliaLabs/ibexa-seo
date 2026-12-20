@@ -40,7 +40,8 @@ class MetasCollectionType extends AbstractType
                 'allow_add' => false,
                 'allow_delete' => false,
                 'entry_type' => MetaType::class,
-                'entry_options' => ['required' => false],
+                // The label is the one of the field inside each entry (MetaType): the entry must not write its own above it.
+                'entry_options' => ['required' => false, 'label' => false],
                 'required' => false,
                 'label' => false,
                 'translation_domain' => 'fieldtypes',

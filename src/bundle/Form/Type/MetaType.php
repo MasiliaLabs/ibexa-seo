@@ -52,14 +52,15 @@ class MetaType extends AbstractType
     {
         $config = [];
         $type = 'text';
-        $options = [
-            'label' => ucfirst($builder->getName()),
-            'label_attr' => ['style' => 'font-weight:700'],
-        ];
+        $options = ['label' => ucfirst($builder->getName())];
 
         $novaEzseo = $this->configResolver->getParameter('fieldtype_metas', 'masilia_ibexa_seo');
         if (isset($novaEzseo[$builder->getName()])) {
             $config = $novaEzseo[$builder->getName()];
+            // The label an editor reads is the configured one (the one the display of the metas uses); the technical name is the fallback.
+            if (isset($config['label']) && \is_string($config['label']) && '' !== $config['label']) {
+                $options['label'] = $config['label'];
+            }
             $type = $config['type'] ?? $type;
             if ('select' === $type) {
                 $options = array_merge($options, $config['params']);

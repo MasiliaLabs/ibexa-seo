@@ -4,6 +4,11 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-20
+
+### Fixed
+- The SEO metas of the content edit form showed each label twice (the entry of the collection and the field inside it). Each meta now has one label, the configured one (`fieldtype_metas.<name>.label`, e.g. "Facebook - Title"), with the technical name as the fallback; the inline `font-weight` style of the label is gone. The names of the form fields and the stored values do not change.
+
 ## [0.2.0] - 2026-12-20
 
 ### Changed
@@ -51,7 +56,8 @@ First release of the Masilia fork of [Novactive/NovaeZSEOBundle](https://github.
 - PHPStan reports nothing, without a baseline. Exceptions written down in `phpstan.neon.dist`, with the reason: `MetaNameSchema` builds on internal classes of the Ibexa name schema, the field type converter builds `FieldSettings`, and the Kaliop step is not analysed (its parent has untyped methods).
 - Not exercised against a real Ibexa host yet: the build of the admin page, the migration of `masilia_seo_site_settings` on MariaDB, the rendering of the real `seometas_head` template, and the integrations that need `masilia/ibexa-sites` 1.1.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.2.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.2.1...HEAD
+[0.2.1]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.1.1...0.2.0
 [0.1.1]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/MasiliaLabs/ibexa-seo/releases/tag/0.1.0
