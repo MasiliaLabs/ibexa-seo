@@ -102,5 +102,7 @@ final class ImageMetaFormTest extends TestCase
         self::assertStringContainsString('block '.ImageMeta::BLOCK_PREFIX.'_widget', $theme);
         self::assertStringContainsString("path('masilia_seo_api_image_meta')", $theme);
         self::assertStringContainsString("path('masilia_seo_api_image_meta_automatic')", $theme);
+        // The script opens the admin's widget with this configuration (the images of the media library, one at a time).
+        self::assertStringContainsString("ibexa_udw_config('image_asset', {})", $theme);
     }
 }

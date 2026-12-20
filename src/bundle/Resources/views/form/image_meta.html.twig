@@ -13,11 +13,13 @@
          data-chosen-url="{{ path('masilia_seo_api_image_meta') }}"
          data-automatic-url="{{ path('masilia_seo_api_image_meta_automatic') }}"
          data-edited-content-id="{{ contentId is same as(null) ? '' : contentId }}"
+         data-udw-config="{{ ibexa_udw_config('image_asset', {}) }}"
          data-label-choose="{{ 'image_meta.choose'|trans({}, 'masilia_seo') }}"
          data-label-change="{{ 'image_meta.change'|trans({}, 'masilia_seo') }}"
          data-label-remove="{{ 'image_meta.remove'|trans({}, 'masilia_seo') }}"
          data-label-automatic-content="{{ 'image_meta.automatic_content'|trans({}, 'masilia_seo') }}"
          data-label-automatic-root="{{ 'image_meta.automatic_root'|trans({}, 'masilia_seo') }}"
+         data-label-no-image="{{ 'image_meta.no_image'|trans({}, 'masilia_seo') }}"
          data-label-none="{{ 'image_meta.none'|trans({}, 'masilia_seo') }}"
          data-label-recommended="{{ 'image_meta.recommended'|trans({}, 'masilia_seo') }}"
          data-label-unavailable="{{ 'image_meta.unavailable'|trans({}, 'masilia_seo') }}">

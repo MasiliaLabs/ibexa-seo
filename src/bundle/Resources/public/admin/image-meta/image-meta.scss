@@ -1,0 +1,56 @@
+.masilia-seo-image-meta {
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    &__frame {
+        flex: 0 0 9.5rem;
+        aspect-ratio: 1.91 / 1;
+        overflow: hidden;
+        border: 1px solid #dedee9;
+        border-radius: 0.25rem;
+        background: #f9f9fb;
+    }
+
+    &__image {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &__caption {
+        min-width: 0;
+        font-size: 0.875rem;
+    }
+
+    &__line {
+        overflow-wrap: anywhere;
+
+        &--name {
+            font-weight: 600;
+        }
+
+        &--automatic {
+            color: #6f6f87;
+        }
+
+        &--warning {
+            color: #b25a00;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    &__message {
+        margin-top: 0.5rem;
+        color: #b25a00;
+        font-size: 0.875rem;
+    }
+}
