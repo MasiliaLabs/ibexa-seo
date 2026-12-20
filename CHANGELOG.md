@@ -12,7 +12,7 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 - Contract `Masilia\Contracts\IbexaSeo\Install\FieldTypeMover` (`pending()`, `move()`) and `MovedRows`.
 
 ### Fixed
-- The edit form of the field under the new identifier `masilia_seo_metas` hid its legend only for `novaseometas` (the style listed one class): both classes are now covered.
+- The edit form of the field under the new identifier `masilia_seo_metas` hid its legend only for `novaseometas` (the style listed one class): both classes are now covered. The stylesheet itself was not loaded either: its link pointed to `/bundles/novaezseo/` (the folder of the old bundle) and now points to `/bundles/masiliaibexaseo/`, where `assets:install` puts it (run `assets:install` after the update).
 
 ### Changed
 - `masilia:seo:check` and the Check tab of the SEO page name this command in the note about a content type that is still on `novaseometas`.

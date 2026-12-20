@@ -34,17 +34,16 @@ final class BothIdentifiersTest extends TestCase
             foreach ($definition['tags'] ?? [] as $tag) {
                 $identifier = $tag['alias'] ?? $tag['fieldType'] ?? null;
                 if (self::OLD === $identifier) {
-                    $seen['old'][] = $tag['name'].'|'.($definition['class'] ?? $id);
+                    $seen['old'][] = $tag['name'];
                 } elseif (self::NEW === $identifier) {
-                    $seen['new'][] = $tag['name'].'|'.($definition['class'] ?? $id);
+                    $seen['new'][] = $tag['name'];
                 }
             }
         }
 
-        // One class can be tagged for the two identifiers, or two classes (one per identifier, as the two field types are).
-        $tags = static fn (array $list): array => array_values(array_unique(array_map(static fn (string $t): string => explode('|', $t)[0], $list)));
+        // Each tag (by name) of the old identifier is there the same number of times for the new one.
         self::assertNotSame([], $seen['old'], $file);
-        self::assertEqualsCanonicalizing($tags($seen['old']), $tags($seen['new']), $file);
+        self::assertEqualsCanonicalizing($seen['old'], $seen['new'], $file);
     }
 
     public function testTheTwigBlocksOfBothIdentifiersExist(): void
@@ -69,6 +68,14 @@ final class BothIdentifiersTest extends TestCase
         $css = (string) file_get_contents($this->resources('public/css/views/fields/edit/novaseometas.css'));
 
         self::assertMatchesRegularExpression('/\.ibexa-field-edit--novaseometas legend,\s*\.ibexa-field-edit--masilia_seo_metas legend\s*\{/', $css);
+    }
+
+    public function testTheStylesheetIsLinkedFromTheFolderWhereTheBundleAssetsAreInstalled(): void
+    {
+        $services = (string) file_get_contents($this->resources('config/admin_ui/services.yml'));
+
+        self::assertStringContainsString('/bundles/masiliaibexaseo/css/views/fields/edit/novaseometas.css', $services);
+        self::assertFileExists($this->resources('public/css/views/fields/edit/novaseometas.css'));
     }
 
     public function testTheFieldTypeHasANameInTheTranslationsForBothIdentifiers(): void

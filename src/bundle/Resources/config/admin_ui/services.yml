@@ -26,6 +26,6 @@ services:
     ibexa.adminui.novaseobundle.css:
         parent: Ibexa\AdminUi\Component\LinkComponent
         arguments:
-            $href: "/bundles/novaezseo/css/views/fields/edit/novaseometas.css"
+            $href: "/bundles/masiliaibexaseo/css/views/fields/edit/novaseometas.css"
         tags:
             - { name: ibexa.admin_ui.component, group: 'stylesheet-head' }
