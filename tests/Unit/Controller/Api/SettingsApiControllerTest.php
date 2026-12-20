@@ -13,6 +13,7 @@ use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\Contracts\IbexaSites\SiteStatus;
 use Masilia\IbexaSeo\Tests\Unit\Support\ArraySiteSettings;
+use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,8 +27,24 @@ final class SettingsApiControllerTest extends TestCase
         $this->settings = new ArraySiteSettings(['bing_verification' => 'old']);
     }
 
+    private function resolver(bool $seoView): PermissionResolver
+    {
+        $resolver = $this->createStub(PermissionResolver::class);
+        $resolver->method('hasAccess')->willReturn($seoView);
+
+        return $resolver;
+    }
+
+    public function testTheSiteListNeedsTheViewPolicy(): void
+    {
+        $response = $this->controller(['a' => ['view']], false)->sites();
+
+        self::assertSame(403, $response->getStatusCode());
+        self::assertArrayNotHasKey('items', self::json($response));
+    }
+
     /** @param array<string, list<string>> $rights site => functions */
-    private function controller(array $rights): SettingsApiController
+    private function controller(array $rights, bool $seoView = true): SettingsApiController
     {
         $sites = [new Site('imal', 'Imal', SiteStatus::Active, 2, 'standard', []), new Site('other', 'Other', SiteStatus::Active, 3, 'standard', [])];
         $registry = $this->createStub(SiteRegistry::class);
@@ -36,7 +53,7 @@ final class SettingsApiControllerTest extends TestCase
         $permissions = $this->createStub(SitePermissions::class);
         $permissions->method('can')->willReturnCallback(static fn (string $function, Site $site): bool => \in_array($function, $rights[$site->identifier] ?? [], true));
 
-        return new SettingsApiController($registry, $permissions, $this->settings);
+        return new SettingsApiController($registry, $permissions, $this->settings, $this->resolver($seoView));
     }
 
     /** @return array<string, mixed> */

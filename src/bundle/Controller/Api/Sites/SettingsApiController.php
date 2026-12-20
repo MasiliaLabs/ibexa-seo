@@ -12,6 +12,7 @@ use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
@@ -26,12 +27,18 @@ final readonly class SettingsApiController
         private SiteRegistry $sites,
         private SitePermissions $permissions,
         private SiteSettings $settings,
+        private PermissionResolver $permissionResolver,
     ) {
     }
 
     #[Route(path: '/seo/api/sites', name: 'masilia_seo_api_sites', methods: ['GET'])]
     public function sites(): JsonResponse
     {
+        // Not signed in, or no `masilia_seo/view` at all: say so, instead of an empty list.
+        if (!$this->permissionResolver->hasAccess('masilia_seo', 'view')) {
+            return new JsonResponse(['message' => 'Limited access.'], 403);
+        }
+
         $items = [];
         foreach ($this->sites->list() as $site) {
             if ($this->permissions->can(SitePermissions::VIEW, $site)) {
