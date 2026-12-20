@@ -1,0 +1,210 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Masilia\IbexaSeo\Tests\Unit\Image;
+
+use Ibexa\Contracts\Core\Repository\ContentService;
+use Ibexa\Contracts\Core\Repository\LocationService;
+use Ibexa\Contracts\Core\Repository\Values\Content\Content;
+use Ibexa\Contracts\Core\Repository\Values\Content\Field;
+use Ibexa\Contracts\Core\Repository\Values\Content\Location;
+use Ibexa\Contracts\Core\Repository\Values\Content\VersionInfo;
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\Contracts\Core\Variation\Values\ImageVariation;
+use Ibexa\Contracts\Core\Variation\VariationHandler;
+use Ibexa\Core\FieldType\Image\Value as ImageValue;
+use Ibexa\Core\FieldType\ImageAsset\Value as ImageAssetValue;
+use Ibexa\Core\Base\Exceptions\NotFoundException;
+use Ibexa\Core\Base\Exceptions\UnauthorizedException;
+use Ibexa\Core\FieldType\TextLine\Value as TextLineValue;
+use Masilia\Contracts\IbexaSeo\Image\ImageMetaView;
+use Masilia\Contracts\IbexaSeo\Meta;
+use Masilia\Contracts\IbexaSeo\MetaResolver;
+use Masilia\Lib\IbexaSeo\Image\ImageMetaResolver;
+use PHPUnit\Framework\TestCase;
+
+/** What the form of the editor previews for an image meta: the chosen image, and what the page uses when the meta is empty. */
+final class ImageMetaResolverTest extends TestCase
+{
+    private const int ROOT_LOCATION = 2;
+
+    /** @var array<int, Content|null|string> content by id (a string = the exception it throws: 'denied' or 'missing') */
+    private array $contents = [];
+
+    /** @var array<int, string|null> what the pattern resolves to, by content id */
+    private array $resolved = [];
+
+    private ?string $variationFails = null;
+
+    private function content(int $id, string $name, array $fieldValues = []): Content
+    {
+        $fields = [];
+        foreach ($fieldValues as $identifier => $value) {
+            $fields[] = new Field(['fieldDefIdentifier' => $identifier, 'languageCode' => 'eng-GB', 'value' => $value]);
+        }
+
+        $content = $this->createStub(Content::class);
+        $content->method('getId')->willReturn($id);
+        $content->method('getName')->willReturn($name);
+        $content->method('getFields')->willReturn($fields);
+        $content->method('getVersionInfo')->willReturn($this->createStub(VersionInfo::class));
+
+        return $this->contents[$id] = $content;
+    }
+
+    private function image(string $uri = 'var/storage/images/a.jpg'): ImageValue
+    {
+        return new ImageValue(['id' => $uri, 'fileName' => 'a.jpg', 'uri' => $uri, 'fileSize' => 1]);
+    }
+
+    private function resolver(): ImageMetaResolver
+    {
+        $contents = $this->createStub(ContentService::class);
+        $contents->method('loadContent')->willReturnCallback(function (int $id): Content {
+            $found = $this->contents[$id] ?? 'missing';
+            if ('denied' === $found) {
+                throw new UnauthorizedException('content', 'read');
+            }
+            if (!$found instanceof Content) {
+                throw new NotFoundException('content', (string) $id);
+            }
+
+            return $found;
+        });
+
+        $locations = $this->createStub(LocationService::class);
+        $locations->method('loadLocation')->willReturnCallback(function (int $id): Location {
+            $location = $this->createStub(Location::class);
+            $location->method('getContent')->willReturn($this->contents[1] ?? throw new NotFoundException('location', (string) $id));
+
+            return $location;
+        });
+
+        $variations = $this->createStub(VariationHandler::class);
+        $variations->method('getVariation')->willReturnCallback(function (Field $field, $version, string $name): ImageVariation {
+            if (null !== $this->variationFails) {
+                throw new \RuntimeException($this->variationFails);
+            }
+
+            return new ImageVariation(['uri' => '/var/'.$name.'/'.basename((string) $field->value->uri), 'width' => 1200, 'height' => 630, 'name' => $name]);
+        });
+
+        $metaResolver = $this->createStub(MetaResolver::class);
+        $metaResolver->method('resolveMeta')->willReturnCallback(function (Meta $meta, Content $content): bool {
+            $answer = $this->resolved[$content->getId()] ?? null;
+            if (null !== $answer) {
+                $meta->setContent($answer);
+            }
+
+            return null !== $answer;
+        });
+
+        $config = $this->createStub(ConfigResolverInterface::class);
+        $config->method('getParameter')->willReturnCallback(static fn (string $name) => match ($name) {
+            'fieldtype_metas' => ['og:image' => ['default_pattern' => '<image|picture>']],
+            'content.tree_root.location_id' => self::ROOT_LOCATION,
+            default => null,
+        });
+
+        return new ImageMetaResolver($contents, $locations, $variations, $metaResolver, $config);
+    }
+
+    public function testTheImageOfAChosenContentIsGivenAsTheVariationForSocialNetworks(): void
+    {
+        $this->content(10, 'Logo', ['image' => $this->image('var/storage/images/logo.png')]);
+
+        $view = $this->resolver()->forContent(10);
+
+        self::assertEquals(new ImageMetaView('/var/social_network_image/logo.png', 'Logo', 1200, 630, ImageMetaView::SOURCE_OWN), $view);
+    }
+
+    public function testAnImageAssetTakesTheImageOfTheContentItPointsTo(): void
+    {
+        $this->content(20, 'Photo', ['image' => $this->image('var/storage/images/photo.jpg')]);
+        $this->content(21, 'Page', ['asset' => new ImageAssetValue(20)]);
+
+        $view = $this->resolver()->forContent(21);
+
+        self::assertSame('/var/social_network_image/photo.jpg', $view?->url);
+        // The name is the one of the content that holds the picture.
+        self::assertSame('Photo', $view->name);
+    }
+
+    public function testAContentWithoutAnImageOrThatTheUserCannotReadOrThatDoesNotExistGivesNull(): void
+    {
+        $this->content(11, 'Text only', ['title' => new TextLineValue('x')]);
+        $this->contents[12] = 'denied';
+
+        $resolver = $this->resolver();
+
+        self::assertNull($resolver->forContent(11));
+        self::assertNull($resolver->forContent(12));
+        self::assertNull($resolver->forContent(13));
+    }
+
+    public function testAnImageThatIsNotOnTheDiskGivesNullAndNoException(): void
+    {
+        $this->content(10, 'Logo', ['image' => $this->image()]);
+        $this->variationFails = 'source image not found';
+
+        self::assertNull($this->resolver()->forContent(10));
+    }
+
+    public function testTheAutomaticImageIsTheOneOfTheContentBeingEdited(): void
+    {
+        $this->content(1, 'Home');
+        $this->content(30, 'Article');
+        $this->resolved = [30 => '/var/site/storage/images/article.jpg', 1 => '/var/site/storage/images/home.jpg'];
+
+        $view = $this->resolver()->automaticFor(30);
+
+        self::assertEquals(new ImageMetaView('/var/site/storage/images/article.jpg', 'Article', null, null, ImageMetaView::SOURCE_CONTENT), $view);
+    }
+
+    public function testWhenTheContentHasNoImageTheRootOfTheSiteGivesIt(): void
+    {
+        $this->content(1, 'Home');
+        $this->content(30, 'Article');
+        $this->resolved = [1 => 'https://example.org/var/site/storage/images/home.jpg'];
+
+        $view = $this->resolver()->automaticFor(30);
+
+        self::assertSame('https://example.org/var/site/storage/images/home.jpg', $view?->url);
+        self::assertSame(ImageMetaView::SOURCE_ROOT, $view->source);
+        self::assertSame('Home', $view->name);
+    }
+
+    public function testAContentThatDoesNotExistYetFallsBackToTheRoot(): void
+    {
+        $this->content(1, 'Home');
+        $this->resolved = [1 => '/var/site/storage/images/home.jpg'];
+
+        self::assertSame(ImageMetaView::SOURCE_ROOT, $this->resolver()->automaticFor(null)?->source);
+    }
+
+    public function testTheRootContentDoesNotFallBackOnItself(): void
+    {
+        $this->content(1, 'Home');
+
+        self::assertNull($this->resolver()->automaticFor(1));
+    }
+
+    public function testAPatternThatStaysUnresolvedIsNotAnImage(): void
+    {
+        $this->content(1, 'Home');
+        $this->content(30, 'Article');
+        // The resolver leaves the pattern as it was written when no field matches.
+        $this->resolved = [30 => '<image|picture>', 1 => 'not an address'];
+
+        self::assertNull($this->resolver()->automaticFor(30));
+    }
+
+    public function testNothingIsAnImageWhenTheMetaHasNoPattern(): void
+    {
+        $this->content(1, 'Home');
+        $this->resolved = [1 => '/var/site/storage/images/home.jpg'];
+
+        self::assertNull($this->resolver()->automaticFor(null, 'og:title'));
+    }
+}

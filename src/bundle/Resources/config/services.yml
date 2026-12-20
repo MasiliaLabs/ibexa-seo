@@ -85,6 +85,13 @@ services:
             # Note: injecting lower layer Variation Handler (AliasGenerator) as a workaround for missing Public API objects context
             - [setImageVariationService, ["@ibexa.image_alias.imagine.alias_generator"]]
 
+    Masilia\Lib\IbexaSeo\Image\ImageMetaResolver:
+        arguments:
+            $variations: '@ibexa.image_alias.imagine.alias_generator'
+            $metaResolver: '@Masilia\Lib\IbexaSeo\MetaNameSchema'
+
+    Masilia\Contracts\IbexaSeo\Image\ImageMetaResolver: '@Masilia\Lib\IbexaSeo\Image\ImageMetaResolver'
+
     Masilia\Lib\IbexaSeo\Installer\Field: ~
     Masilia\Lib\IbexaSeo\Installer\FieldTypeMover: ~
 
