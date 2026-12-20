@@ -25,10 +25,10 @@ php bin/console cache:clear && php bin/console cache:pool:clear <your persistenc
 
 `--reverse` goes back, but it is not the exact inverse: it moves every field of the type `masilia_seo_metas`, including those created with it from the start. In a Kaliop migration: `type: seo`, `mode: migrate_field_type`, `reverse: true` for the way back (a real boolean; clear the caches after it). The stored metas do not move: both identifiers use the table `novaseo_meta`.
 
-**Check first what else knows only `novaseometas`**, because after `--force` these keep looking for the old identifier:
+**Update what reads the field type first**, because with an older version it keeps looking for the old identifier:
 
-- `masilia/ibexa-blocks`: the `ignored_types` of the layout configuration (a field of the new type has no renderer and is not ignored: an error on every page in debug, a log line in prod), and the models `page` and `home_page` (`type: novaseometas`).
-- `masilia/ibexa-ai` and `masilia/ibexa-ai-editor`: the SEO field support and the AI suggestions only know the old type.
+- `masilia/ibexa-blocks` ≥ 0.16.1: the field renderers ignore both identifiers. With an older version a field of the new type is an error on every page in debug and a log line in production, unless `fields.ignored_types` lists `masilia_seo_metas`.
+- `masilia/ibexa-ai` ≥ 3.3.0 and `masilia/ibexa-ai-editor` ≥ 1.1.0: the assistant and the AI help in the content form write the metas of both identifiers (`masilia/ibexa-ai` 3.3 also needs `masilia/ibexa-seo`, not `novactive/ezseobundle`).
 
-Update them first (or keep the old identifier until they know the new one).
+With an older version of one of them, keep `novaseometas` until you update it. The models `page` and `home_page` of ibexa-blocks stay on `novaseometas` on purpose: `model:install` only adds the fields that are missing, so a project already moved is left alone.
 
