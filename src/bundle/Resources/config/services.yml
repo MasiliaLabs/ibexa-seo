@@ -86,6 +86,7 @@ services:
             - [setImageVariationService, ["@ibexa.image_alias.imagine.alias_generator"]]
 
     Masilia\Lib\IbexaSeo\Installer\Field: ~
+    Masilia\Lib\IbexaSeo\Installer\FieldTypeMover: ~
 
     Masilia\Bundle\IbexaSeo\Command\AddNovaSEOMetasFieldTypeCommand: ~
 
@@ -98,6 +99,9 @@ services:
     Masilia\Contracts\IbexaSeo\Check\Checker: '@Masilia\Lib\IbexaSeo\Check\SeoChecker'
 
     Masilia\Bundle\IbexaSeo\Command\CheckCommand:
+        tags: ['console.command']
+
+    Masilia\Bundle\IbexaSeo\Command\MigrateFieldTypeCommand:
         tags: ['console.command']
 
     Masilia\Lib\IbexaSeo\Converter\ContentTypesHelper: ~
@@ -136,6 +140,7 @@ services:
     Masilia\Contracts\IbexaSeo\FieldType\MetadataFormMapper: '@Masilia\Lib\IbexaSeo\FieldType\MetaFieldConverter\SeoMetadataFieldTypeRegistry'
     Masilia\Contracts\IbexaSeo\Sitemap\SitemapQueryFactory: '@Masilia\Lib\IbexaSeo\Sitemap\QueryFactory'
     Masilia\Contracts\IbexaSeo\Install\FieldInstaller: '@Masilia\Lib\IbexaSeo\Installer\Field'
+    Masilia\Contracts\IbexaSeo\Install\FieldTypeMover: '@Masilia\Lib\IbexaSeo\Installer\FieldTypeMover'
     Masilia\Contracts\IbexaSeo\Install\ContentTypeFinder: '@Masilia\Lib\IbexaSeo\Converter\ContentTypesHelper'
     Masilia\Contracts\IbexaSeo\Redirect\RedirectImporter: '@Masilia\Lib\IbexaSeo\Helper\ImportUrlsHelper'
 

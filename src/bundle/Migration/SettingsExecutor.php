@@ -8,6 +8,8 @@ use InvalidArgumentException;
 use Kaliop\IbexaMigrationBundle\API\Exception\InvalidStepDefinitionException;
 use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
 use Kaliop\IbexaMigrationBundle\Core\Executor\RepositoryExecutor;
+use Masilia\Contracts\IbexaSeo\Install\FieldTypeMover;
+use Masilia\Contracts\IbexaSeo\Install\MovedRows;
 use Masilia\Contracts\IbexaSeo\Settings\SiteSettings;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
@@ -21,15 +23,49 @@ use Masilia\Contracts\IbexaSites\SiteRegistry;
  *       settings: { google_gatracker: G-ABC123XYZ }      # update: a null value forgets the key
  *       key: google_gatracker                             # reset: one key; leave it out to forget them all
  *
+ *     - type: seo
+ *       mode: migrate_field_type                          # novaseometas -> masilia_seo_metas (field definitions and values)
+ *       reverse: true                                     # optional: the way back
+ *
+ * `update` and `reset` need masilia/ibexa-sites; `migrate_field_type` does not. Clear the caches after it (the content types are cached).
+ *
  * @internal
  */
 final class SettingsExecutor extends RepositoryExecutor
 {
     protected $supportedStepTypes = ['seo'];
-    protected $supportedActions = ['update', 'reset'];
+    protected $supportedActions = ['update', 'reset', 'migrate_field_type'];
 
-    public function __construct(private readonly SiteRegistry $sites, private readonly SiteSettings $settings)
+    public function __construct(
+        private readonly FieldTypeMover $mover,
+        private readonly ?SiteRegistry $sites = null,
+        private readonly ?SiteSettings $settings = null,
+    ) {
+    }
+
+    protected function migrate_field_type($step): MovedRows
     {
+        $reverse = false;
+        if (isset($step->dsl['reverse'])) {
+            $reverse = $this->resolveReference($step->dsl['reverse']);
+            if (!\is_bool($reverse)) {
+                throw new InvalidStepDefinitionException("The 'reverse' key of a seo step must be true or false (a quoted or numeric value is refused: it would move the wrong way)");
+            }
+        }
+        $from = $reverse ? FieldTypeMover::NEW_IDENTIFIER : FieldTypeMover::OLD_IDENTIFIER;
+        $to = $reverse ? FieldTypeMover::OLD_IDENTIFIER : FieldTypeMover::NEW_IDENTIFIER;
+
+        return $this->mover->move($from, $to);
+    }
+
+    /** @return array{0: SiteRegistry, 1: SiteSettings} */
+    private function sitesAndSettings(): array
+    {
+        if (null === $this->sites || null === $this->settings) {
+            throw new MigrationBundleException("The 'update' and 'reset' modes of a seo step need masilia/ibexa-sites.");
+        }
+
+        return [$this->sites, $this->settings];
     }
 
     protected function update($step)
@@ -41,7 +77,7 @@ final class SettingsExecutor extends RepositoryExecutor
         }
 
         try {
-            $this->settings->save($site->identifier, $settings);
+            $this->sitesAndSettings()[1]->save($site->identifier, $settings);
         } catch (InvalidArgumentException $e) {
             throw new MigrationBundleException($e->getMessage(), 0, $e);
         }
@@ -56,7 +92,7 @@ final class SettingsExecutor extends RepositoryExecutor
         $key = isset($step->dsl['key']) ? (string) $this->resolveReference($step->dsl['key']) : null;
 
         try {
-            $this->settings->reset($site->identifier, $key);
+            $this->sitesAndSettings()[1]->reset($site->identifier, $key);
         } catch (InvalidArgumentException $e) {
             throw new MigrationBundleException($e->getMessage(), 0, $e);
         }
@@ -71,7 +107,7 @@ final class SettingsExecutor extends RepositoryExecutor
             throw new InvalidStepDefinitionException("The 'site' key is missing in a seo step");
         }
         $identifier = (string) $this->resolveReference($step->dsl['site']);
-        $site = $this->sites->find($identifier);
+        $site = $this->sitesAndSettings()[0]->find($identifier);
         if (!$site instanceof Site) {
             throw new MigrationBundleException(sprintf('There is no site "%s" in the registry.', $identifier));
         }

@@ -71,7 +71,7 @@
         "masilia/ibexa-blocks": "The SEO head of its layout (masilia_seo_head), from the release that has the SeoHead contract (0.16)",
         "masilia/ibexa-ai": "The assistant checks the SEO set-up and lists the redirections (seo.* capabilities)",
         "masilia/ibexa-sites": "SEO settings per site of the registry (robots, verification files, tracker, default metas)",
-        "mrk-te/ibexa-migration-bundle2": "The `seo` step of the Kaliop migrations (settings of a site)",
+        "mrk-te/ibexa-migration-bundle2": "The `seo` step of the Kaliop migrations (settings of a site, and moving the field type novaseometas to masilia_seo_metas)",
         "masilia/ibexa-consent": "Holds the Google Analytics tag back until the visitor accepts it"
     },
     "replace": {
@@ -102,7 +102,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

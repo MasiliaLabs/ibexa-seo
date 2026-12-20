@@ -102,10 +102,10 @@ class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInte
         // The permissions of a site need the registry of sites and its limitation "Site".
         if (class_exists(SiteResource::class)) {
             $loader->load('services_sites.yaml');
-            // The step `seo` of the Kaliop migrations, only when that bundle is there.
-            if (class_exists(RepositoryExecutor::class)) {
-                $loader->load('kaliop.yaml');
-            }
+        }
+        // The step `seo` of the Kaliop migrations, only when that bundle is there (its site modes also need masilia/ibexa-sites).
+        if (class_exists(RepositoryExecutor::class)) {
+            $loader->load('kaliop.yaml');
         }
         // The capabilities of the assistant only when masilia/ibexa-ai is there to run them.
         if (interface_exists(Capability::class)) {

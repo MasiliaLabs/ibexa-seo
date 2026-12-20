@@ -56,7 +56,7 @@ final readonly class SeoChecker implements Checker
                 ++$withField;
                 $where = $contentType->identifier.'.'.$definition->identifier;
                 if (Type::IDENTIFIER === $definition->fieldTypeIdentifier) {
-                    $findings[] = new Finding(Finding::NOTE, sprintf('%s uses the field type "%s", which goes away in 1.0: "%s" is the new one.', $where, Type::IDENTIFIER, MasiliaSeoMetasType::NEW_IDENTIFIER));
+                    $findings[] = new Finding(Finding::NOTE, sprintf('%s uses the field type "%s", which goes away in 1.0: "%s" is the new one (php bin/console masilia:seo:migrate-field-type moves them; it only counts unless --force).', $where, Type::IDENTIFIER, MasiliaSeoMetasType::NEW_IDENTIFIER));
                 }
                 $configuration = $definition->getFieldSettings()['configuration'] ?? [];
                 foreach (is_array($configuration) ? $configuration : [] as $meta => $pattern) {

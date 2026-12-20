@@ -4,6 +4,21 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
+### Added
+- `masilia:seo:migrate-field-type [--force] [--reverse]`: moves the SEO metas from the field type `novaseometas` to `masilia_seo_metas`, in the field definitions of the content types (drafts included) and in the values of the contents, in one transaction. It only counts what it would change unless `--force` is given; `--reverse` goes back. Run it after a backup, then clear the caches (`cache:clear` and `cache:pool:clear` on the persistence pool, `CACHE_POOL`, and on `cache.app`). The two identifiers keep the same table, so the stored metas do not move; the old identifier is removed in 1.0.
+- **Before `--force` on a project, update what reads the field type**: `masilia/ibexa-blocks` ≥ 0.16.1 (the field renderers ignore both identifiers: with an older one a field of the new type is an error on every page in debug and a log line in prod, unless `fields.ignored_types` lists it), `masilia/ibexa-ai` ≥ 3.3.0 and `masilia/ibexa-ai-editor` ≥ 1.1.0 (the assistant and the AI help write the metas of both identifiers). With an older version of one of them, keep `novaseometas` for now. The models `page` and `home_page` of ibexa-blocks stay on `novaseometas` on purpose: `model:install` only adds missing fields, so a project already moved is left alone.
+- `--reverse` is not the exact inverse: it moves every field of the type `masilia_seo_metas`, including those created with it from the start.
+- The same as a Kaliop step: `type: seo`, `mode: migrate_field_type` (and `reverse: true`, a real boolean: a quoted or numeric value is refused). Unlike `update` and `reset`, it does not need `masilia/ibexa-sites`: the step is now loaded whenever the migration bundle is installed (its site modes say they need `masilia/ibexa-sites` when it is missing).
+- Contract `Masilia\Contracts\IbexaSeo\Install\FieldTypeMover` (`pending()`, `move()`) and `MovedRows`.
+
+### Fixed
+- The edit form of the field under the new identifier `masilia_seo_metas` hid its legend only for `novaseometas` (the style listed one class): both classes are now covered. The stylesheet itself was not loaded either: its link pointed to `/bundles/novaezseo/` (the folder of the old bundle) and now points to `/bundles/masiliaibexaseo/`, where `assets:install` puts it (run `assets:install` after the update).
+
+### Changed
+- `masilia:seo:check` and the Check tab of the SEO page name this command in the note about a content type that is still on `novaseometas`.
+
 ## [0.2.1] - 2026-12-20
 
 ### Fixed
@@ -56,7 +71,8 @@ First release of the Masilia fork of [Novactive/NovaeZSEOBundle](https://github.
 - PHPStan reports nothing, without a baseline. Exceptions written down in `phpstan.neon.dist`, with the reason: `MetaNameSchema` builds on internal classes of the Ibexa name schema, the field type converter builds `FieldSettings`, and the Kaliop step is not analysed (its parent has untyped methods).
 - Not exercised against a real Ibexa host yet: the build of the admin page, the migration of `masilia_seo_site_settings` on MariaDB, the rendering of the real `seometas_head` template, and the integrations that need `masilia/ibexa-sites` 1.1.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.2.1...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.2.1...0.3.0
 [0.2.1]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.1.1...0.2.0
 [0.1.1]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.1.0...0.1.1
