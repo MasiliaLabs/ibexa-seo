@@ -101,6 +101,9 @@ services:
     Masilia\Bundle\IbexaSeo\Command\CheckCommand:
         tags: ['console.command']
 
+    Masilia\Bundle\IbexaSeo\Command\MigrateFieldTypeCommand:
+        tags: ['console.command']
+
     Masilia\Lib\IbexaSeo\Converter\ContentTypesHelper: ~
 
     Masilia\Bundle\IbexaSeo\Listener\AdminTopMenu:
