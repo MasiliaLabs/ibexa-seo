@@ -20,8 +20,15 @@ The old pages of the redirections are replaced by the page **SEO** (`/seo`): the
 ```bash
 php bin/console masilia:seo:migrate-field-type            # counts what it would change, writes nothing
 php bin/console masilia:seo:migrate-field-type --force    # moves the field definitions and the values
-php bin/console cache:clear && php bin/console cache:pool:clear cache.redis cache.app
+php bin/console cache:clear && php bin/console cache:pool:clear <your persistence pool, CACHE_POOL> cache.app
 ```
 
-`--reverse` goes back. In a Kaliop migration: `type: seo`, `mode: migrate_field_type` (clear the caches after it). The stored metas do not move: both identifiers use the table `novaseo_meta`.
+`--reverse` goes back, but it is not the exact inverse: it moves every field of the type `masilia_seo_metas`, including those created with it from the start. In a Kaliop migration: `type: seo`, `mode: migrate_field_type`, `reverse: true` for the way back (a real boolean; clear the caches after it). The stored metas do not move: both identifiers use the table `novaseo_meta`.
+
+**Check first what else knows only `novaseometas`**, because after `--force` these keep looking for the old identifier:
+
+- `masilia/ibexa-blocks`: the `ignored_types` of the layout configuration (a field of the new type has no renderer and is not ignored: an error on every page in debug, a log line in prod), and the models `page` and `home_page` (`type: novaseometas`).
+- `masilia/ibexa-ai` and `masilia/ibexa-ai-editor`: the SEO field support and the AI suggestions only know the old type.
+
+Update them first (or keep the old identifier until they know the new one).
 

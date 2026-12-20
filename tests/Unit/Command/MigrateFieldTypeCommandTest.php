@@ -58,7 +58,7 @@ final class MigrateFieldTypeCommandTest extends TestCase
         self::assertSame(0, $tester->execute(['--force' => true]));
         self::assertSame([['novaseometas', 'masilia_seo_metas']], $mover->moves);
         self::assertStringContainsString('Moved 4 field definition(s) and 120 value(s)', preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '');
-        self::assertStringContainsString('cache:pool:clear', $tester->getDisplay());
+        self::assertStringContainsString('cache:pool:clear', preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '');
     }
 
     public function testReverseGoesBack(): void

@@ -24,7 +24,7 @@ final class MigrateFieldTypeCommand extends Command
     {
         $this
             ->addOption('force', null, InputOption::VALUE_NONE, 'Write the change (without it the command only counts what it would change)')
-            ->addOption('reverse', null, InputOption::VALUE_NONE, 'Go back: from masilia_seo_metas to novaseometas');
+            ->addOption('reverse', null, InputOption::VALUE_NONE, 'Go back: every field of the type masilia_seo_metas goes to novaseometas, including those that always had it');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -50,7 +50,7 @@ final class MigrateFieldTypeCommand extends Command
 
         $moved = $this->mover->move($from, $to);
         $io->success(sprintf('Moved %d field definition(s) and %d value(s) to "%s".', $moved->definitions, $moved->fields, $to));
-        $io->warning('Clear the caches, the content types are cached: php bin/console cache:clear && php bin/console cache:pool:clear cache.redis cache.app');
+        $io->warning('Clear the caches, the content types are cached: php bin/console cache:clear, then cache:pool:clear on the pool of the persistence cache (CACHE_POOL, cache.redis in the IMAL project) and on cache.app.');
 
         return Command::SUCCESS;
     }

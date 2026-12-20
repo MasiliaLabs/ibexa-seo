@@ -45,7 +45,13 @@ final class SettingsExecutor extends RepositoryExecutor
 
     protected function migrate_field_type($step): MovedRows
     {
-        $reverse = isset($step->dsl['reverse']) && true === $this->resolveReference($step->dsl['reverse']);
+        $reverse = false;
+        if (isset($step->dsl['reverse'])) {
+            $reverse = $this->resolveReference($step->dsl['reverse']);
+            if (!\is_bool($reverse)) {
+                throw new InvalidStepDefinitionException("The 'reverse' key of a seo step must be true or false (a quoted or numeric value is refused: it would move the wrong way)");
+            }
+        }
         $from = $reverse ? FieldTypeMover::NEW_IDENTIFIER : FieldTypeMover::OLD_IDENTIFIER;
         $to = $reverse ? FieldTypeMover::OLD_IDENTIFIER : FieldTypeMover::NEW_IDENTIFIER;
 

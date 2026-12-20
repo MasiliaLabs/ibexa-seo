@@ -1,5 +1,5 @@
 # The step `type: seo` of the Kaliop migrations. Loaded when the migration bundle is installed; the modes `update` and `reset` need
-# masilia/ibexa-sites (without it the registry and the settings are null), `migrate_field_type` does not.
+# masilia/ibexa-sites (without it the registry of sites is null: the modes say so), `migrate_field_type` does not.
 services:
     Masilia\Bundle\IbexaSeo\Migration\SettingsExecutor:
         parent: kaliop_migration_bundle.executor.repository

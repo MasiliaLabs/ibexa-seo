@@ -147,4 +147,16 @@ final class SettingsExecutorTest extends TestCase
         $this->expectExceptionMessage('masilia/ibexa-sites');
         (new ReflectionMethod($executor, 'update'))->invoke($executor, new MigrationStep('seo', ['mode' => 'update', 'site' => 'imal', 'settings' => ['robots' => 'x']]));
     }
+
+    public function testReverseMustBeABooleanOtherwiseTheStepIsRefusedAndNothingMoves(): void
+    {
+        foreach (['true', 1, 'yes', 'false'] as $value) {
+            try {
+                $this->step('migrate_field_type', ['reverse' => $value]);
+                self::fail(sprintf('reverse: %s must be refused', var_export($value, true)));
+            } catch (InvalidStepDefinitionException) {
+                self::assertSame([], $this->mover->moves);
+            }
+        }
+    }
 }

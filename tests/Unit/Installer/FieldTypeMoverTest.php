@@ -10,6 +10,7 @@ use InvalidArgumentException;
 use Masilia\Contracts\IbexaSeo\Install\FieldTypeMover as Contract;
 use Masilia\Lib\IbexaSeo\Installer\FieldTypeMover;
 use PHPUnit\Framework\TestCase;
+use Throwable;
 
 final class FieldTypeMoverTest extends TestCase
 {
@@ -119,7 +120,7 @@ final class FieldTypeMoverTest extends TestCase
         try {
             $this->mover->move(Contract::OLD_IDENTIFIER, Contract::NEW_IDENTIFIER);
             self::fail('the missing table must make the move fail');
-        } catch (\Throwable) {
+        } catch (Throwable) {
             self::assertSame($before, $definitions($this->connection), 'the definitions are not moved when the values cannot be');
         }
     }
