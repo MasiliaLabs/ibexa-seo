@@ -1,9 +1,11 @@
-# The step `type: seo` of the Kaliop migrations. Loaded only when the migration bundle and masilia/ibexa-sites are installed.
+# The step `type: seo` of the Kaliop migrations. Loaded when the migration bundle is installed; the modes `update` and `reset` need
+# masilia/ibexa-sites (without it the registry and the settings are null), `migrate_field_type` does not.
 services:
     Masilia\Bundle\IbexaSeo\Migration\SettingsExecutor:
         parent: kaliop_migration_bundle.executor.repository
         arguments:
-            - '@Masilia\Contracts\IbexaSites\SiteRegistry'
-            - '@Masilia\Contracts\IbexaSeo\Settings\SiteSettings'
+            - '@Masilia\Contracts\IbexaSeo\Install\FieldTypeMover'
+            - '@?Masilia\Contracts\IbexaSites\SiteRegistry'
+            - '@?Masilia\Contracts\IbexaSeo\Settings\SiteSettings'
         tags:
             - { name: kaliop_migration_bundle.executor }

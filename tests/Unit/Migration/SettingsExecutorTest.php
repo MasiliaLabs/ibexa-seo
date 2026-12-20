@@ -9,6 +9,8 @@ use Kaliop\IbexaMigrationBundle\API\Exception\MigrationBundleException;
 use Kaliop\IbexaMigrationBundle\API\Value\MigrationStep;
 use Kaliop\IbexaMigrationBundle\Core\ReferenceResolver\CustomReferenceResolver;
 use Masilia\Bundle\IbexaSeo\Migration\SettingsExecutor;
+use Masilia\Contracts\IbexaSeo\Install\FieldTypeMover;
+use Masilia\Contracts\IbexaSeo\Install\MovedRows;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\Contracts\IbexaSites\SiteStatus;
@@ -22,6 +24,8 @@ final class SettingsExecutorTest extends TestCase
     private ArraySiteSettings $settings;
     private CustomReferenceResolver $references;
     private SettingsExecutor $executor;
+    /** @var object{moves: list<array{string, string}>}&FieldTypeMover */
+    private object $mover;
 
     protected function setUp(): void
     {
@@ -31,7 +35,23 @@ final class SettingsExecutorTest extends TestCase
             static fn (string $identifier): ?Site => 'imal' === $identifier ? new Site('imal', 'Imal', SiteStatus::Active, 62, 'standard', []) : null
         );
         $this->references = new CustomReferenceResolver();
-        $this->executor = new SettingsExecutor($registry, $this->settings);
+        $this->mover = new class implements FieldTypeMover {
+            /** @var list<array{string, string}> */
+            public array $moves = [];
+
+            public function pending(string $from, string $to): MovedRows
+            {
+                return new MovedRows(0, 0);
+            }
+
+            public function move(string $from, string $to): MovedRows
+            {
+                $this->moves[] = [$from, $to];
+
+                return new MovedRows(4, 120);
+            }
+        };
+        $this->executor = new SettingsExecutor($this->mover, $registry, $this->settings);
         $this->executor->setReferenceResolver($this->references);
     }
 
@@ -41,7 +61,7 @@ final class SettingsExecutorTest extends TestCase
         return (new ReflectionMethod($this->executor, $mode))->invoke($this->executor, new MigrationStep('seo', ['mode' => $mode] + $dsl));
     }
 
-    public function testTheStepIsTheSeoStepWithItsTwoActions(): void
+    public function testTheStepIsTheSeoStep(): void
     {
         self::assertSame(['seo'], $this->executor->supportedTypes());
     }
@@ -97,5 +117,34 @@ final class SettingsExecutorTest extends TestCase
                 self::assertInstanceOf($exception, $e, json_encode($dsl));
             }
         }
+    }
+
+    public function testMigrateFieldTypeMovesToTheNewTypeAndReverseGoesBack(): void
+    {
+        $moved = $this->step('migrate_field_type', []);
+        $this->step('migrate_field_type', ['reverse' => true]);
+
+        self::assertEquals(new MovedRows(4, 120), $moved);
+        self::assertSame([['novaseometas', 'masilia_seo_metas'], ['masilia_seo_metas', 'novaseometas']], $this->mover->moves);
+    }
+
+    public function testMigrateFieldTypeNeedsNeitherTheRegistryNorTheSettings(): void
+    {
+        $executor = new SettingsExecutor($this->mover);
+        $executor->setReferenceResolver($this->references);
+
+        $moved = (new ReflectionMethod($executor, 'migrate_field_type'))->invoke($executor, new MigrationStep('seo', ['mode' => 'migrate_field_type']));
+
+        self::assertSame(124, $moved->total());
+    }
+
+    public function testTheSiteModesSayTheyNeedIbexaSitesWhenItIsNotThere(): void
+    {
+        $executor = new SettingsExecutor($this->mover);
+        $executor->setReferenceResolver($this->references);
+
+        $this->expectException(MigrationBundleException::class);
+        $this->expectExceptionMessage('masilia/ibexa-sites');
+        (new ReflectionMethod($executor, 'update'))->invoke($executor, new MigrationStep('seo', ['mode' => 'update', 'site' => 'imal', 'settings' => ['robots' => 'x']]));
     }
 }
