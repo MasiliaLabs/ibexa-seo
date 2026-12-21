@@ -27,6 +27,7 @@ use Masilia\Contracts\IbexaSeo\Meta;
 use Masilia\Contracts\IbexaSeo\Settings\SettingKey;
 use Masilia\Contracts\IbexaSeo\Settings\SettingsReader;
 use Masilia\Contracts\IbexaSeo\MetaResolver;
+use Psr\Container\ContainerInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\Extension\GlobalsInterface;
 use Twig\TwigFilter;
@@ -61,6 +62,9 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
      */
     protected CustomFallbackInterface $customFallBackService;
 
+    /** The services that a scope names as its fallback (`custom_fallback_service`), by id. */
+    private ?ContainerInterface $fallbackServices = null;
+
     public function __construct(
         Repository $repository,
         MetaResolver $nameSchema,
@@ -80,6 +84,27 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
         $this->customFallBackService = $service;
     }
 
+    public function setCustomFallbackServices(ContainerInterface $services): void
+    {
+        $this->fallbackServices = $services;
+    }
+
+    /** The fallback of the current siteaccess: the service its scope names, else the one of `default`, else the dummy. */
+    private function currentFallback(): CustomFallbackInterface
+    {
+        $id = $this->configResolver->hasParameter('custom_fallback_service', 'masilia_ibexa_seo')
+            ? $this->configResolver->getParameter('custom_fallback_service', 'masilia_ibexa_seo')
+            : null;
+        if (\is_string($id) && '' !== $id && '~' !== $id && null !== $this->fallbackServices && $this->fallbackServices->has($id)) {
+            $service = $this->fallbackServices->get($id);
+            if ($service instanceof CustomFallbackInterface) {
+                return $service;
+            }
+        }
+
+        return $this->customFallBackService;
+    }
+
     public function getFilters(): array
     {
         return [
@@ -96,7 +121,7 @@ class IbexaSeoExtension extends AbstractExtension implements GlobalsInterface
 
     public function getFallbackedMetaContent(ContentInfo $contentInfo, string $metaName): string
     {
-        return $this->customFallBackService->getMetaContent($metaName, $contentInfo);
+        return $this->currentFallback()->getMetaContent($metaName, $contentInfo);
     }
 
     /**

@@ -21,25 +21,24 @@ class Configuration extends SAConfiguration
     {
         $treeBuilder = new TreeBuilder('masilia_ibexa_seo');
         $rootNode = $treeBuilder->getRootNode();
+        // A scope holds only what it changes: no option has a default here (the defaults of the package are in default_settings.yml),
+        // or a scope that sets one option would reset all the others of the scopes below it.
         $systemNode = $this->generateScopeBaseNode($rootNode);
         $systemNode
-            ->scalarNode('custom_fallback_service')->defaultValue('~')->end()
-            ->scalarNode('google_verification')->defaultValue('~')->end()
-            ->scalarNode('google_gatracker')->defaultValue('~')->end()
-            ->scalarNode('google_anonymizeIp')->defaultValue('~')->end()
-            ->scalarNode('bing_verification')->defaultValue('~')->end()
-            ->booleanNode('limit_to_rootlocation')->defaultValue('~')->end()
-            ->booleanNode('display_images_in_sitemap')->defaultValue('~')->end()
-            ->scalarNode('fieldtype_metas_identifier')->defaultValue('metas')->end()
+            ->scalarNode('custom_fallback_service')->end()
+            ->scalarNode('google_verification')->end()
+            ->scalarNode('google_gatracker')->end()
+            ->scalarNode('google_anonymizeIp')->end()
+            ->scalarNode('bing_verification')->end()
+            ->booleanNode('limit_to_rootlocation')->end()
+            ->booleanNode('display_images_in_sitemap')->end()
+            ->scalarNode('fieldtype_metas_identifier')->end()
             ->arrayNode('fieldtype_metas')
-                ->isRequired()
                 ->prototype('array')
                     ->children()
-                        ->scalarNode('label')->isRequired()->end()
+                        ->scalarNode('label')->end()
                         ->enumNode('type')->values(['boolean', 'text', 'select', 'image'])->end()
-                        ->arrayNode('params')
-                            ->prototype('variable')->end()
-                        ->end()
+                        ->variableNode('params')->end()
                         ->scalarNode('default_pattern')->end()
                         ->scalarNode('icon')->info('The id of an icon of the Ibexa set drawn in front of the label in the content edit form (facebook, twitter, image, link, tags, robot, book...).')->end()
                         ->scalarNode('required')->end()
@@ -49,7 +48,6 @@ class Configuration extends SAConfiguration
                 ->end()
             ->end()
             ->arrayNode('default_metas')
-                ->isRequired()
                 ->prototype('scalar')->end()
             ->end()
             ->arrayNode('sitemap_excludes')

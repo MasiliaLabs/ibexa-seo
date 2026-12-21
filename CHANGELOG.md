@@ -4,6 +4,18 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-21
+
+### Changed
+- **Breaking:** the `default` scope of a project is now merged into the defaults of the package one level down, as a group or a siteaccess is merged into `default`, for `fieldtype_metas`, `sitemap_excludes`, `sitemap_includes` and `robots`. A project that writes `og:image: {label: X}` keeps the `type` and the `icon` of the package; the lists (`contentTypeIdentifiers`, `allow`, `disallow`...) are added to those of the package instead of replacing them (the package excludes the type `image` from the sitemap: a project that wrote `contentTypeIdentifiers: [page]` now excludes both). See UPGRADE.md.
+- A scope (default, a group or a siteaccess) holds only what it changes: `fieldtype_metas` and `default_metas` are no longer required in every `system.<scope>` block, nor `label` in every meta.
+
+### Fixed
+- A scope that sets one option no longer resets the others to `~` for its siteaccesses (a group that set only `google_verification` removed the tracker of `default`).
+
+### Added
+- `custom_fallback_service` can be set per scope (group or siteaccess); the service of the current siteaccess is used, else the one of `default`.
+
 ## [0.5.0] - 2026-12-20
 
 ### Changed
@@ -94,7 +106,8 @@ First release of the Masilia fork of [Novactive/NovaeZSEOBundle](https://github.
 - PHPStan reports nothing, without a baseline. Exceptions written down in `phpstan.neon.dist`, with the reason: `MetaNameSchema` builds on internal classes of the Ibexa name schema, the field type converter builds `FieldSettings`, and the Kaliop step is not analysed (its parent has untyped methods).
 - Not exercised against a real Ibexa host yet: the build of the admin page, the migration of `masilia_seo_site_settings` on MariaDB, the rendering of the real `seometas_head` template, and the integrations that need `masilia/ibexa-sites` 1.1.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.5.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.6.0...HEAD
+[0.6.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.2.1...0.3.0
