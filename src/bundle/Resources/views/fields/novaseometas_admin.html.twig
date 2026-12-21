@@ -6,7 +6,7 @@
         {% if nova_ezseo.fieldtype_metas[meta.name] is defined %}
             <li class="ibexa-field meta-value">
                 {% set default_value = nova_ezseo.fieldtype_metas[meta.name] %}
-                <b>{{ default_value.label }}:</b>
+                <b>{{ default_value.label|default(meta.name) }}:</b>
                 {{ meta.isEmpty() ? default_value.default_pattern|raw|escape : meta.content }}
             </li>
         {% endif %}

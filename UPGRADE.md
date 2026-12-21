@@ -61,4 +61,4 @@ The `default` scope of your project is merged into the package defaults one leve
 - The lists are added to those of the package. The package excludes `image` from the sitemap (`sitemap_excludes.contentTypeIdentifiers`): if you wrote `contentTypeIdentifiers: [page]`, `image` is now excluded too. There is no way to remove an item of the package from `default`: tell us if you need one.
 - In a group or a siteaccess you can now write only what changes (`google_verification` alone, `og:image: {icon: image}` alone); `fieldtype_metas` and `default_metas` are no longer required in every block.
 - `custom_fallback_service` can be set in a group or a siteaccess.
-
+- To unset a scalar of `default` (a tracker) in a siteaccess, write an empty string: `~` is ignored.

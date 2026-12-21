@@ -70,6 +70,18 @@ final class ScopeMergeTest extends TestCase
         self::assertSame('Mine', $container->getParameter('masilia_ibexa_seo.grp.fieldtype_metas')['og:image']['label']);
     }
 
+    public function testRewritingAMetaPartiallyKeepsItsParams(): void
+    {
+        $container = $this->load([
+            'default' => ['fieldtype_metas' => ['robots' => ['label' => 'R']]],
+            'grp' => ['fieldtype_metas' => ['robots' => ['icon' => 'tags']]],
+        ]);
+
+        $default = $container->getParameter('masilia_ibexa_seo.default.fieldtype_metas')['robots'];
+        self::assertNotEmpty($default['params']['choices'] ?? $default['params'], 'the choices of the select stay');
+        self::assertSame($default['params'], $container->getParameter('masilia_ibexa_seo.site_a.fieldtype_metas')['robots']['params']);
+    }
+
     public function testAScopeMayNameItsOwnFallbackService(): void
     {
         $container = $this->load([
