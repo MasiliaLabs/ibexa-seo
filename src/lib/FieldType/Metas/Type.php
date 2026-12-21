@@ -87,6 +87,19 @@ class Type extends FieldType
     }
 
     /**
+     * The default check of Ibexa looks for a class `Value` in the namespace of the field type, which is no longer where the value is
+     * (it is a contract): without this, saving a content with this field fails with "value must be of type ...\Metas\Value".
+     *
+     * @param mixed $value
+     */
+    protected static function checkValueType($value): void
+    {
+        if (!$value instanceof Value) {
+            throw new InvalidArgumentType('$value', Value::class, $value);
+        }
+    }
+
+    /**
      * Inspects given $inputValue and potentially converts it into a dedicated value object.
      */
     protected function createValueFromInput($inputValue): Value
