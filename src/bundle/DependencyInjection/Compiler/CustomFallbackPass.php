@@ -16,26 +16,28 @@ use Masilia\Bundle\IbexaSeo\Twig\IbexaSeoExtension;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\DependencyInjection\Argument\ServiceLocatorArgument;
 
 class CustomFallbackPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void
     {
-        $configs = $container->getExtensionConfig('masilia_ibexa_seo');
-
-        // @todo: How to do that by SiteAccess. The last configuration that names a service wins.
-        $fallbackService = null;
-        foreach ($configs as $config) {
-            $service = $config['system']['default']['custom_fallback_service'] ?? null;
-            if (is_string($service) && '' !== $service && '~' !== $service) {
-                $fallbackService = $service;
+        // Every scope (default, a group, a siteaccess) can name its own service: the one of the current siteaccess is chosen
+        // when a page is rendered.
+        $services = [];
+        foreach ($container->getExtensionConfig('masilia_ibexa_seo') as $config) {
+            foreach ($config['system'] ?? [] as $scope) {
+                $service = $scope['custom_fallback_service'] ?? null;
+                if (is_string($service) && '' !== $service && '~' !== $service) {
+                    $services[$service] = new Reference($service);
+                }
             }
         }
 
-        if (null !== $fallbackService) {
+        if ([] !== $services) {
             $container->getDefinition(IbexaSeoExtension::class)->addMethodCall(
-                'setCustomFallbackService',
-                [new Reference($fallbackService)]
+                'setCustomFallbackServices',
+                [new ServiceLocatorArgument($services)]
             );
         }
     }

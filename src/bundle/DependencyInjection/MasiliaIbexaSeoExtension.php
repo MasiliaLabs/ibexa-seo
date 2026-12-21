@@ -115,16 +115,17 @@ class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInte
             }
         }
 
+        $config = $this->mergeProjectDefaults($config, $container);
+
         $processor = new ConfigurationProcessor($container, 'masilia_ibexa_seo');
         $processor->mapSetting('fieldtype_metas_identifier', $config);
-        $processor->mapSetting('fieldtype_metas', $config);
+        $processor->mapSetting('custom_fallback_service', $config);
         $processor->mapSetting('google_verification', $config);
         $processor->mapSetting('google_gatracker', $config);
         $processor->mapSetting('google_anonymizeIp', $config);
         $processor->mapSetting('bing_verification', $config);
         $processor->mapSetting('limit_to_rootlocation', $config);
         $processor->mapSetting('display_images_in_sitemap', $config);
-        $processor->mapSetting('robots', $config);
         $processor->mapConfigArray('fieldtype_metas', $config, ContextualizerInterface::MERGE_FROM_SECOND_LEVEL);
         $processor->mapConfigArray('default_metas', $config);
         $processor->mapConfigArray('default_links', $config);
@@ -139,5 +140,57 @@ class MasiliaIbexaSeoExtension extends Extension implements PrependExtensionInte
                 $container->getParameter('novactive.novaseobundle.admin_user_id')
             );
         }
+    }
+
+    /**
+     * The `default` scope of the project is merged into the defaults of the package one level down, as the groups and the
+     * siteaccesses are merged into `default`: a project that writes `og:image: {label: X}` keeps the `type` and the `icon`
+     * of the package, and the lists of `sitemap_excludes`, `sitemap_includes` and `robots` are added to, not replaced.
+     *
+     * @param array<string, mixed> $config
+     *
+     * @return array<string, mixed>
+     */
+    private function mergeProjectDefaults(array $config, ContainerBuilder $container): array
+    {
+        foreach (['fieldtype_metas', 'sitemap_excludes', 'sitemap_includes', 'robots'] as $key) {
+            $project = $config['system']['default'][$key] ?? [];
+            $name = 'masilia_ibexa_seo.default.'.$key;
+            if ([] === $project || !$container->hasParameter($name) || !\is_array($package = $container->getParameter($name))) {
+                continue;
+            }
+            $merged = $package;
+            foreach ($project as $id => $value) {
+                $merged[$id] = isset($package[$id]) && \is_array($package[$id]) && \is_array($value)
+                    ? self::mergeLevel($package[$id], $value)
+                    : $value;
+            }
+            $config['system']['default'][$key] = $merged;
+        }
+
+        return $config;
+    }
+
+    /**
+     * Properties of a hash are replaced one by one; the items of a list are added (without repeating one).
+     *
+     * @param array<mixed> $package
+     * @param array<mixed> $project
+     *
+     * @return array<mixed>
+     */
+    private static function mergeLevel(array $package, array $project): array
+    {
+        if (array_is_list($package) && array_is_list($project)) {
+            $all = array_merge($package, $project);
+            $seen = [];
+            foreach ($all as $item) {
+                $seen[serialize($item)] = $item;
+            }
+
+            return array_values($seen);
+        }
+
+        return array_merge($package, $project);
     }
 }

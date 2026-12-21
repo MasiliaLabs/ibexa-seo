@@ -53,3 +53,12 @@ masilia_ibexa_seo:
 
 `fieldtype_metas` replaces the defaults of the package (copy the whole list from your configuration, add `type: image` to the two entries, do not keep only the example above), so every project that redefines `og:image` or `twitter:image` must add `type: image`; without it the meta is a text input, and the image API (`/seo/api/image-meta*`) answers 404 for it. `ImageMeta::isImageName()` (contract) is removed. Rebuild the admin after the update (`assets:install`, `ibexa:encore:compile`) and clear the caches.
 
+## From 0.5 to 0.6
+
+The `default` scope of your project is merged into the package defaults one level down (it used to replace them for `fieldtype_metas`, `sitemap_excludes`, `sitemap_includes` and `robots`):
+
+- A meta you redefine in `fieldtype_metas` keeps the properties you do not write (`type`, `icon`, `default_pattern`). Keep writing them if you want to be explicit: nothing breaks.
+- The lists are added to those of the package. The package excludes `image` from the sitemap (`sitemap_excludes.contentTypeIdentifiers`): if you wrote `contentTypeIdentifiers: [page]`, `image` is now excluded too. There is no way to remove an item of the package from `default`: tell us if you need one.
+- In a group or a siteaccess you can now write only what changes (`google_verification` alone, `og:image: {icon: image}` alone); `fieldtype_metas` and `default_metas` are no longer required in every block.
+- `custom_fallback_service` can be set in a group or a siteaccess.
+
