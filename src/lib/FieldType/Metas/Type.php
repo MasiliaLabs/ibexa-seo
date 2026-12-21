@@ -92,7 +92,7 @@ class Type extends FieldType
      *
      * @param mixed $value
      */
-    protected static function checkValueType($value): void
+    protected static function checkValueType($value)
     {
         if (!$value instanceof Value) {
             throw new InvalidArgumentType('$value', Value::class, $value);

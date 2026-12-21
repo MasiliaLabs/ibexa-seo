@@ -4,6 +4,11 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-21
+
+### Fixed
+- `checkValueType()` of the field type has the signature of the method of Ibexa it overrides (no return type): 0.6.2 added `: void`, which the compatibility check of the release reported.
+
 ## [0.6.2] - 2026-12-21
 
 0.6.1 was tagged by mistake before this fix was merged: it is identical to 0.6.0. Use 0.6.2.
@@ -113,7 +118,8 @@ First release of the Masilia fork of [Novactive/NovaeZSEOBundle](https://github.
 - PHPStan reports nothing, without a baseline. Exceptions written down in `phpstan.neon.dist`, with the reason: `MetaNameSchema` builds on internal classes of the Ibexa name schema, the field type converter builds `FieldSettings`, and the Kaliop step is not analysed (its parent has untyped methods).
 - Not exercised against a real Ibexa host yet: the build of the admin page, the migration of `masilia_seo_site_settings` on MariaDB, the rendering of the real `seometas_head` template, and the integrations that need `masilia/ibexa-sites` 1.1.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.6.2...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.6.3...HEAD
+[0.6.3]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.6.2...0.6.3
 [0.6.2]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.6.1...0.6.2
 [0.6.1]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.6.0...0.6.1
 [0.6.0]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.5.0...0.6.0
