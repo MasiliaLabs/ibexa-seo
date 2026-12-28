@@ -4,6 +4,11 @@ All notable changes to `masilia/ibexa-seo` are documented here. The format follo
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-28
+
+### Fixed
+- A page, a template or a command that renders Twig without a database (the build of a Docker image, `bazinga:js-translation:dump`) no longer fails with `Connection refused`: the settings of the current site are read when Twig starts, and a connection that cannot be made now means "no site, the YAML configuration applies", the same answer as a table that does not exist yet. An empty answer given for lack of a connection is not remembered, so the settings are read again as soon as the database answers.
+
 ## [0.6.3] - 2026-12-21
 
 ### Fixed
@@ -118,7 +123,8 @@ First release of the Masilia fork of [Novactive/NovaeZSEOBundle](https://github.
 - PHPStan reports nothing, without a baseline. Exceptions written down in `phpstan.neon.dist`, with the reason: `MetaNameSchema` builds on internal classes of the Ibexa name schema, the field type converter builds `FieldSettings`, and the Kaliop step is not analysed (its parent has untyped methods).
 - Not exercised against a real Ibexa host yet: the build of the admin page, the migration of `masilia_seo_site_settings` on MariaDB, the rendering of the real `seometas_head` template, and the integrations that need `masilia/ibexa-sites` 1.1.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.6.3...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.6.4...HEAD
+[0.6.4]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.6.3...0.6.4
 [0.6.3]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.6.2...0.6.3
 [0.6.2]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.6.1...0.6.2
 [0.6.1]: https://github.com/MasiliaLabs/ibexa-seo/compare/0.6.0...0.6.1

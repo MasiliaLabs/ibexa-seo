@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Lib\IbexaSeo\Settings;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Exception\ConnectionException;
 use Doctrine\DBAL\Exception\TableNotFoundException;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
@@ -43,6 +44,10 @@ final class DoctrineSiteSettings implements SiteSettings
             $record = $this->entityManager->find(SiteSettingsRecord::class, $site);
         } catch (TableNotFoundException) {
             return $this->loaded[$site] = [];
+        } catch (ConnectionException) {
+            // No database to reach (an image build, a console command run before the database is up): the YAML configuration applies,
+            // and nothing is remembered, so that the settings are read as soon as the database answers.
+            return [];
         }
         $values = [];
         if ($record instanceof SiteSettingsRecord) {
@@ -67,7 +72,12 @@ final class DoctrineSiteSettings implements SiteSettings
     {
         SettingKey::assertKnown($key);
 
-        $identifier = $this->currentSite?->site()?->identifier;
+        try {
+            $identifier = $this->currentSite?->site()?->identifier;
+        } catch (ConnectionException) {
+            // The registry of the sites lives in the same database: without it there is no current site, the fallback applies.
+            return $fallback;
+        }
         if (null === $identifier) {
             return $fallback;
         }

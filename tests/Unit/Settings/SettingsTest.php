@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaSeo\Tests\Unit\Settings;
 
+use Doctrine\DBAL\Driver\PDO\Exception as PdoDriverException;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\ConnectionException;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -74,6 +76,35 @@ final class SettingsTest extends TestCase
         (new SchemaTool($this->em))->dropSchema([$this->em->getClassMetadata(SiteSettingsRecord::class)]);
 
         self::assertSame('fromyaml', $this->resolver($this->settings(), [SettingKey::GOOGLE_VERIFICATION => 'fromyaml'])->get(SettingKey::GOOGLE_VERIFICATION));
+    }
+
+    public function testWithoutADatabaseTheYamlApplies(): void
+    {
+        // The registry of the sites is in the database: when it cannot be reached (the build of an image) there is no current site.
+        $unreachable = new readonly class implements CurrentSite {
+            public function siteaccess(): ?string
+            {
+                return null;
+            }
+
+            public function site(): ?Site
+            {
+                throw new ConnectionException(PdoDriverException::new(new \PDOException('Connection refused', 2002)), null);
+            }
+        };
+        $settings = new DoctrineSiteSettings($this->em, new SettingsValidator(), $unreachable);
+
+        self::assertSame('fromyaml', $this->resolver($settings, [SettingKey::GOOGLE_VERIFICATION => 'fromyaml'])->get(SettingKey::GOOGLE_VERIFICATION));
+    }
+
+    public function testASettingsReadThatCannotReachTheDatabaseIsNotRemembered(): void
+    {
+        $connection = DriverManager::getConnection(['driver' => 'pdo_mysql', 'host' => '127.0.0.1', 'port' => 1, 'user' => 'x', 'dbname' => 'x']);
+        $config = ORMSetup::createAttributeMetadataConfiguration([\dirname(__DIR__, 3).'/src/lib/Entity'], true);
+        $settings = new DoctrineSiteSettings(new EntityManager($connection, $config), new SettingsValidator());
+
+        self::assertSame([], $settings->forSite('imal'));
+        self::assertSame([], $settings->forSite('imal'), 'asked again, it tries again instead of keeping the empty answer');
     }
 
     public function testResetForgetsAKeyOrEverythingAndTheRowGoesWhenEmpty(): void
